@@ -1914,3 +1914,47 @@ html[data-look="neu"]:not([data-theme="dark"]) .uv-item { background: rgba(255,2
 .uv-pg { display: grid; gap: 5px; padding-top: 8px; border-top: 1px solid var(--line); }
 .uv-prow { display: flex; align-items: center; gap: 8px; padding-left: 8px; }
 .uv .arbeitskorb, .uv .prio-leiste { margin: 0; }
+
+/* ---------- Übersicht wie Entwurf B ---------- */
+.uv-right { display: grid; gap: 10px; min-width: 0; }
+.uv-cols { align-items: stretch; }
+.uv-col { padding: 0; overflow: hidden; gap: 9px; }
+.uv-col > :not(.uv-hero) { margin-left: 12px; margin-right: 12px; }
+.uv-col > :last-child { margin-bottom: 12px; }
+.uv-hero { position: relative; height: 108px; background: linear-gradient(145deg, color-mix(in srgb, var(--mc) 58%, transparent), color-mix(in srgb, var(--mc) 22%, transparent)); }
+.uv-photo { position: absolute; right: 4px; bottom: 0; height: 104px; width: 46%; object-fit: contain; object-position: right bottom; filter: drop-shadow(0 8px 14px rgba(0,0,0,.45)); }
+.uv-htop { position: absolute; left: 14px; top: 12px; right: 40%; display: grid; gap: 5px; justify-items: start; }
+.uv-htop b { font: 700 19px/1.05 var(--f-display); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.uv-load { position: absolute; left: 14px; bottom: 12px; width: 52%; }
+.uv-load small { display: block; font-size: 11px; color: rgba(255,255,255,.85); }
+.uv-load span { display: block; height: 5px; border-radius: 3px; background: rgba(0,0,0,.32); margin-top: 3px; }
+.uv-load i { display: block; height: 5px; border-radius: 3px; background: rgba(255,255,255,.9); }
+.uv-col.lanes { padding: 12px; }
+.uv-col.lanes > * { margin-left: 0; margin-right: 0; }
+.amp-pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 99px; background: rgba(0,0,0,.35); color: #fff; font-size: 12px; }
+.amp-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); }
+.uv-legend, .tl-legend { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; font-size: 12.5px; color: var(--muted); padding: 2px 4px; }
+.uv-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; box-shadow: 0 0 6px var(--c); }
+/* ---------- Zeitstrahl-Seite wie Entwurf A ---------- */
+.top-pair { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 2fr); gap: 12px; align-items: stretch; }
+.top-pair > * { margin: 0 !important; }
+@media (max-width: 1200px) { .top-pair { grid-template-columns: 1fr; } }
+.tabbar { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 10px; }
+.tabbar .tabs { order: -1; margin-bottom: 0; }
+.kpi-line { display: flex !important; flex-wrap: wrap; gap: 6px 22px; padding: 8px 14px !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+.kpi-line .stat { display: inline-flex !important; align-items: baseline; gap: 8px; padding: 0 !important; background: transparent !important; border: 0 !important; min-height: 0 !important; }
+.kpi-line .stat .k { font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+.kpi-line .stat b, .kpi-line .stat b span { font-size: 15px !important; }
+.kpi-line .stat.active { text-decoration: underline; }
+.tabs { gap: 4px; border-bottom: 0; margin-bottom: 4px; padding: 3px; border-radius: 12px; background: var(--sunken); width: fit-content; }
+.tabs button { padding: 7px 14px; border-radius: 9px; border-bottom: 0 !important; margin: 0; }
+.tabs button.on { background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.18); }
+html[data-look="neu"] .tabs { background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.08); }
+html[data-look="neu"] .tabs button.on { background: rgba(255,255,255,.13); color: var(--ink); }
+html[data-look="neu"]:not([data-theme="dark"]) .tabs { background: rgba(255,255,255,.45); border-color: rgba(40,52,90,.10); }
+html[data-look="neu"]:not([data-theme="dark"]) .tabs button.on { background: #fff; }
+.more-menu { position: relative; }
+.more-menu > summary { list-style: none; cursor: pointer; }
+.more-menu > summary::-webkit-details-marker { display: none; }
+.more-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; padding: 6px; min-width: 220px; display: grid; }
+.tl-legend .lg-ns { display: inline-block; width: 24px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -2px; background: repeating-linear-gradient(135deg, #2B5DB0 0 4px, #162B50 4px 7px); }

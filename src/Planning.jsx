@@ -1,4 +1,4 @@
-import { Ampel } from "./Ampel.jsx";
+import { Ampel, AmpelPill } from "./Ampel.jsx";
 import React, { useState, useEffect, useLayoutEffect, useMemo, useRef, Suspense, lazy } from "react";
 import { isNewPlan, DEFAULT_WEEK_CAPACITY, MACHINES, SHIFT_MODELS, addDays, daysBetween, fmtH, fmtShort, isoWeekOf, mondayOf } from "./lib.js";
 import { parseOdooExport } from "./odooImport.js";
@@ -3394,16 +3394,29 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
     });
     const shown = groupsQ.slice(0, 6);
     const hidden = groupsQ.slice(6);
-    const restH = sched.reduce((s, it) => s + remainingOf(it.o), 0);
+    // Stunden dieser Woche (bis Sonntag): Anteil jeder Position, der in die Woche fällt
+    const weekEnd = todayOff + (7 - (((new Date(today + "T00:00:00Z").getUTCDay() + 6) % 7)));
+    const weekH = sched.reduce((s, it) => {
+      const a = Math.max(it.pastStart ?? it.start, todayOff);
+      const e = Math.min(it.end, weekEnd);
+      const len = it.end - (it.pastStart ?? it.start);
+      return e > a && len > 0 ? s + remainingOf(it.o) * Math.min(1, (e - a) / len) : s;
+    }, 0);
     const nowO = nowIt ? nowIt.o : null;
     const nowLate = nowO ? uvLate(nowO) : null;
     const nowWho = nowO ? [...new Set(["programmierung", "ruesten", "fraesen"].map((a) => whoOf(nowO, a)).filter(Boolean))] : [];
     return (
       <div key={p.m.id} className="uv-col" style={{ "--mc": p.m.c }}>
-        <div className="uv-head">
-          <MTile c={p.m.c} img={p.m.img} imgZoom={p.m.imgZoom} size={46} title={p.m.name} />
-          <div className="uv-hname"><b>{p.m.short}</b><small>{fmtH(round1(restH))} h geplant{p.freeAt != null ? ` · frei ab ${fmtShort(dateOf(p.freeAt))}` : ""}</small></div>
-          <Ampel machine={p.m.id} />
+        <div className="uv-hero">
+          {p.m.img && <img src={p.m.img} alt="" className="uv-photo" />}
+          <div className="uv-htop">
+            <b>{p.m.name}</b>
+            <AmpelPill machine={p.m.id} />
+          </div>
+          <div className="uv-load">
+            <small>{fmtH(round1(weekH))} / {fmtH(round1(p.rate || 0))} h diese Woche</small>
+            <span><i style={{ width: `${Math.min(100, p.rate ? (weekH / p.rate) * 100 : 0)}%` }} /></span>
+          </div>
         </div>
         <div className={`uv-now${nowO ? "" : " empty"}`}>
           <div className="uv-cap">LÄUFT JETZT</div>
@@ -3420,7 +3433,7 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
               <div className="uv-prog"><i style={{ width: `${nowIt.percent || 0}%` }} /></div>
             </button>
           ) : (
-            <div className="uv-part">Nichts geplant</div>
+            <div className="uv-part">{sched.length ? `frei bis ${fmtShort(dateOf(sched[0].start))}` : "Nichts geplant"}</div>
           )}
         </div>
         <div className="uv-cap">ALS NÄCHSTES</div>
@@ -3543,9 +3556,17 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
           {poolGroups.length > 6 && <button type="button" className="uv-more" onClick={() => { setTab("zeit"); scrollTo("pool"); }}>+ {poolGroups.length - 6} weitere Aufträge</button>}
         </div>
       </aside>
-      <section className="uv-cols" aria-label="Maschinen">
-        {plan.map((p) => uvMachine(p))}
-        {uvLanes()}
+      <section className="uv-right" aria-label="Maschinen">
+        <div className="uv-cols">
+          {plan.map((p) => uvMachine(p))}
+          {uvLanes()}
+        </div>
+        <div className="uv-legend">
+          <span><i style={{ "--c": "var(--ok)" }} />startklar</span>
+          <span><i style={{ "--c": "var(--warn)" }} />es fehlt etwas (steht darunter)</span>
+          <span><i style={{ "--c": "var(--faint)" }} />wartet auf Vorgänger</span>
+          <span style={{ marginLeft: "auto" }}>Klick: Details · ▸ Auftrag aufklappen</span>
+        </div>
       </section>
     </div>
   );
@@ -4028,16 +4049,22 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
             </button>
           )}
           <input ref={fileInput} type="file" accept=".xlsx" onChange={onImportFile} style={{ display: "none" }} />
-          <button className="btn" type="button" onClick={() => fileInput.current.click()} title="Reserve: Fertigungsaufträge aus einer Excel-Datei aus Odoo importieren">
-            <Ico n="down" s={16} />
-            Aus Excel importieren
-          </button>
+          <details className="more-menu">
+            <summary className="btn">Mehr ▾</summary>
+            <div className="card more-pop">
+              <button className="btn quiet" type="button" onClick={() => fileInput.current.click()} title="Reserve: Fertigungsaufträge aus einer Excel-Datei aus Odoo importieren">
+                <Ico n="down" s={16} />
+                Aus Excel importieren
+              </button>
+            </div>
+          </details>
         </div>
       </div>
 
-      {tab !== "uebersicht" && <PrioLeiste data={prio} setData={setPrio} spaet={prioSpaet} onOpen={(id) => { setTab("zeit"); openDetail(id); }} toast={toast} />}
+      {tab !== "uebersicht" && <div className="top-pair">
+      <PrioLeiste data={prio} setData={setPrio} spaet={prioSpaet} onOpen={(id) => { setTab("zeit"); openDetail(id); }} toast={toast} />
 
-      {tab !== "uebersicht" && <Arbeitskorb
+      <Arbeitskorb
         compact
         reloadKey={fwKey}
         onJump={jump}
@@ -4050,7 +4077,8 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
           setTab("zeit");
           scrollTo("planverbessern");
         }}
-      />}
+      />
+      </div>}
 
       {preview && (
         <div className="note warn rise" style={{ "--i": 1 }}>
@@ -4073,7 +4101,8 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
         </div>
       )}
 
-      <div className="card stats slim rise" style={{ "--i": 1 }}>
+      <div className="tabbar">
+      <div className="card stats slim kpi-line rise" style={{ "--i": 1 }}>
         <button className={`stat${hl === "late" ? " active" : ""}`} type="button" onClick={() => { setHl(hl === "late" ? null : "late"); setHlSel(null); setTab("zeit"); }}>
           <span className="k"><i className="dot" style={{ "--c": "var(--bad)" }} /><span title="Aufträge, die laut Plan nach dem Liefertermin fertig werden">Zu spät laut Plan</span></span>
           <b><span>{warnings.length}</span> {warnings.length === 1 ? "Auftrag" : "Aufträge"}</b>
@@ -4123,11 +4152,18 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
           Einstellungen
         </button>
       </div>
+      </div>
 
       {tab === "uebersicht" && uebersichtView}
 
       {tab === "zeit" && (
         <>
+          <div className="tl-legend rise" style={{ "--i": 3 }}>
+            <span><i className="lg-ns" />nicht startklar</span>
+            <span><em className="tag bad" style={{ fontStyle: "normal" }}>+9 T</em> zu spät</span>
+            <span>Terminlinie nur für den gewählten Auftrag{allLines ? " (jetzt: alle)" : ""}</span>
+            <span style={{ marginLeft: "auto" }}>Rot nur für Prio und Heute</span>
+          </div>
           <div className="rise" style={{ "--i": 3 }}>
             <PlanVerbessern
               open={pvOpen}
