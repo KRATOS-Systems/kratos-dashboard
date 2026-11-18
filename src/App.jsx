@@ -200,6 +200,7 @@ export default function App() {
   const [talosQ, setTalosQ] = useState(null);
   const [showAlerts, setShowAlerts] = useState(false);
   const [showData, setShowData] = useState(false);
+  const [setOpen, setSetOpen] = useState(false); // Einstellungen in der Leiste aufgeklappt
   const offline = useOffline();
   const [showFeedback, setShowFeedback] = useState(false);
   const [fbNew, reloadFbNew] = useFeedbackCount();
@@ -307,6 +308,16 @@ export default function App() {
                 </span>
               )}
             </button>
+            <button type="button" className={`ghost-dark assist-sw${assistOpen ? " on" : ""}`} aria-label="Assistent" onClick={toggleAssist}>
+              <SparkIcon s={18} />
+              <span className="lbl">Assistent</span>
+            </button>
+            <button type="button" className={`ghost-dark set-sw${setOpen ? " on" : ""}`} aria-expanded={setOpen} onClick={() => setSetOpen((v) => !v)} title="Datensicherung, Hell/Dunkel, Leiste, Look">
+              <Ico n="settings" />
+              <span className="lbl">Einstellungen</span>
+              <span className="lbl" style={{ marginLeft: "auto", opacity: 0.6 }}>{setOpen ? "▾" : "▸"}</span>
+            </button>
+            {setOpen && (<div className="side-settings">
             <button type="button" className="ghost-dark" onClick={() => setShowData(true)}>
               <Ico n="save" />
               <span className="lbl">Datensicherung</span>
@@ -314,10 +325,6 @@ export default function App() {
             <button type="button" className="ghost-dark" onClick={toggleMode}>
               <Ico n={mode === "dark" ? "sun" : "moon"} />
               <span className="lbl">{mode === "dark" ? "Hell" : "Dunkel"}</span>
-            </button>
-            <button type="button" className={`ghost-dark assist-sw${assistOpen ? " on" : ""}`} aria-label="Assistent" onClick={toggleAssist}>
-              <SparkIcon s={18} />
-              <span className="lbl">Assistent</span>
             </button>
             {!touch && (
               <button
@@ -336,6 +343,7 @@ export default function App() {
               <Ico n="spark" />
               <span className="lbl">{look === "neu" ? "Alter Look" : "Neuer Look"}</span>
             </button>
+            </div>)}
           </div>
           </div>
         </aside>}

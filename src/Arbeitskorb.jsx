@@ -10,7 +10,24 @@ import Fruehwarnung from "./Fruehwarnung.jsx";
 const TONE = { bad: "var(--bad)", warn: "var(--warn)", mute: "var(--faint)" };
 const INLINE = { freigaben: "freigaben", kunden: "kunden" };
 
-export default function Arbeitskorb({ reloadKey, onJump, onChanged, onHighlight, onCounts }) {
+// Kurze Texte für die Knopfzeile (der volle Text steht im Tooltip)
+const SHORT = {
+  stoerung: "Störung",
+  freigaben: "Freigaben",
+  kunden: "Kunden informieren",
+  lieferant: "Lieferant anfragen",
+  bestellungFehlt: "Lohnarbeit bestellen",
+  lieferantVorab: "Lieferung vorab prüfen",
+  fehlt: "Auftrag fehlt in der App",
+  avLate: "AV überfällig",
+  ohneStunden: "Stunden fehlen",
+  einplanen: "Einplanen",
+  material: "Material bestellen",
+  avSoon: "AV diese Woche",
+  ohneBeleg: "ohne Beleg",
+};
+
+export default function Arbeitskorb({ reloadKey, onJump, onChanged, onHighlight, onCounts, compact = false }) {
   const [d, setD] = useState(null);
   const [open, setOpen] = useState(null); // aufgeklappte Zeile
   const [mute, setMute] = useState(false); // graue Hinweise zeigen
@@ -74,7 +91,7 @@ export default function Arbeitskorb({ reloadKey, onJump, onChanged, onHighlight,
   };
 
   return (
-    <div id="arbeitskorb" className={`arbeitskorb card rise${rot ? " bad" : ""}`} style={{ "--i": 1 }}>
+    <div id="arbeitskorb" className={`arbeitskorb card rise${rot ? " bad" : ""}${compact ? " compact" : ""}`} style={{ "--i": 1 }}>
       <div className="ak-top">
         <b>Heute</b>
         {wichtig.length ? (
@@ -91,7 +108,44 @@ export default function Arbeitskorb({ reloadKey, onJump, onChanged, onHighlight,
           </button>
         )}
       </div>
-      {(wichtig.length > 0 || mute) && <div className="ak-list">{[...wichtig, ...(mute ? info : [])].map(row)}</div>}
+      {compact ? (
+        <>
+          {(wichtig.length > 0 || mute) && (
+            <div className="ak-chips">
+              {[...wichtig, ...(mute ? info : [])].map((i) => {
+                const inline = INLINE[i.id];
+                const isOpen = open === i.id;
+                return (
+                  <button
+                    key={i.id}
+                    type="button"
+                    className={`ak-chip ${i.tone}${isOpen ? " open" : ""}`}
+                    aria-expanded={inline ? isOpen : undefined}
+                    title={[i.text, i.hint].filter(Boolean).join(" · ")}
+                    onClick={() => (inline ? setOpen(isOpen ? null : i.id) : onJump && onJump(i.ziel, i.id))}
+                  >
+                    <i className="dot" style={{ "--c": TONE[i.tone] }} />
+                    <b>{i.n}</b>
+                    <span>{SHORT[i.id] || i.text.replace(/^\d+\s/, "")}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {open === "freigaben" && (
+            <div className="ak-body">
+              <Freigaben embedded reloadKey={reloadKey} onChanged={changed} onHighlight={onHighlight} />
+            </div>
+          )}
+          {open === "kunden" && (
+            <div className="ak-body">
+              <Fruehwarnung embedded reloadKey={reloadKey} onChanged={changed} />
+            </div>
+          )}
+        </>
+      ) : (
+        (wichtig.length > 0 || mute) && <div className="ak-list">{[...wichtig, ...(mute ? info : [])].map(row)}</div>
+      )}
     </div>
   );
 }

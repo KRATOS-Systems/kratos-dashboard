@@ -141,7 +141,24 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
   const [newFree, setNewFree] = useState({ from: "", to: "", name: "" });
   const [expanded, setExpanded] = useState({});
   const [expandedOrders, setExpandedOrders] = useState({});
-  const [tab, setTab] = useState("zeit"); // zeit | auf | ausl | einst
+  // uebersicht | zeit | auf | ausl | einst … (Startansicht merkt sich die letzte Wahl zwischen Übersicht und Zeitstrahl)
+  const [tab, setTabRaw] = useState(() => {
+    try {
+      return window.localStorage.getItem("kratos-planung-start") === "zeit" ? "zeit" : "uebersicht";
+    } catch {
+      return "uebersicht";
+    }
+  });
+  const setTab = (t) => {
+    setTabRaw(t);
+    if (t === "zeit" || t === "uebersicht") {
+      try {
+        window.localStorage.setItem("kratos-planung-start", t);
+      } catch {
+        /* ohne Speicher gilt die Wahl nur in dieser Sitzung */
+      }
+    }
+  };
   const [fwOpen, setFwOpen] = useState(false); // Liste der Frühwarnung aufgeklappt
   const [docsFor, setDocsFor] = useState(null); // Position, deren Zeichnung und 3D-Modell gerade offen sind
   const [pvOpen, setPvOpen] = useState(false); // "Plan verbessern" aufgeklappt
@@ -203,6 +220,25 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
   const [drag, setDrag] = useState(null); // { ids, label, sub, active, x, y, offX, offY, w, h, target }
   const [links, setLinks] = useState([]);
   const [callouts, setCallouts] = useState([]);
+  // Terminlinien und Pfeile: nur für den gewählten Auftrag (Maus darüber oder Details offen), auf Wunsch alle
+  const [uvOpen, setUvOpen] = useState({}); // aufgeklappte Auftrags-Gruppen in den Warteschlangen der Übersicht
+  const [boardOpen, setBoardOpen] = useState({}); // aufgeklappte Auftrags-Karten im Board
+  const [allLines, setAllLines] = useState(() => {
+    try {
+      return window.localStorage.getItem("kratos-alle-linien") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const toggleAllLines = () =>
+    setAllLines((v) => {
+      try {
+        window.localStorage.setItem("kratos-alle-linien", v ? "0" : "1");
+      } catch {
+        /* ohne Speicher gilt die Wahl nur in dieser Sitzung */
+      }
+      return !v;
+    });
   const [trackW, setTrackW] = useState(720); // gemessene Breite der Zeitleiste, um die Liefertermin-Texte zu stapeln
   const fileInput = useRef(null);
   const dragInfo = useRef(null);
@@ -2533,7 +2569,9 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
               // Wer an dieser Position arbeitet (Programmierung, Rüsten, Fräsen): kleine Fotos links, der Text rückt nach rechts
               const o0 = orders.find((x) => x.id === part.ids[0]);
               const names = o0 ? [...new Set(["programmierung", "ruesten", "fraesen"].map((a) => whoOf(o0, a)).filter(Boolean))] : [];
-              return names.length ? (
+              // Fotos nur auf breiten Balken, sonst wird der Auftrag abgeschnitten
+              const barPx = ((ce - cs) / total) * trackW;
+              return names.length && barPx >= 130 ? (
                 <span className="bar-who" title={names.join(", ")}>
                   {names.slice(0, 2).map((n) => (
                     <Avatar key={n} name={n} size={22} />
@@ -2559,6 +2597,14 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
         );
       });
     });
+    // Terminlinien nur für den gewählten Auftrag (oder alle, wenn eingeschaltet oder eine Hervorhebung läuft)
+    const aktiv = hoverAuftrag || (detailId != null ? (() => { const o = orders.find((x) => x.id === detailId); return o ? groupKeyOf(o) : null; })() : null);
+    const keyOfIds = (ids) => { const o = orders.find((x) => x.id === ids[0]); return o ? groupKeyOf(o) : null; };
+    if (!allLines) {
+      const keep = strips.filter((s) => (hlSet ? s.ids.some((id) => hlSet.has(id)) : aktiv && keyOfIds(s.ids) === aktiv));
+      strips.length = 0;
+      strips.push(...keep);
+    }
     // Terminlinien so auf Zeilen verteilen, dass sie sich (samt Text) nicht überdecken
     strips.sort((x, y) => x.a - y.a);
     const rowEnds = [];
@@ -2859,6 +2905,9 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
                 Heute
               </button>
             )}
+            <button className={`btn sm${allLines ? " on" : ""}`} type="button" aria-pressed={allLines} onClick={toggleAllLines} title="Terminlinien und Pfeile: aus = nur für den Auftrag unter der Maus oder in den Details, an = für alle">
+              {allLines ? "Alle Terminlinien" : "Terminlinien: Auswahl"}
+            </button>
           </div>
         </div>
         <div className={`tl${dense ? " dense" : ""}${detailId != null ? " has-sel" : ""}${dragActive ? " is-drag" : ""}`} style={{ "--n": total }}>
@@ -2892,7 +2941,12 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
             )}
             {links.length > 0 && (
               <svg className="links" width="100%" height="100%" aria-hidden="true">
-                {links.map((l) => (
+                {links.filter((l) => {
+                  if (allLines) return true;
+                  const o = orders.find((x) => x.id === l.id);
+                  const aktiv = hoverAuftrag || (detailId != null ? (() => { const d = orders.find((x) => x.id === detailId); return d ? groupKeyOf(d) : null; })() : null);
+                  return !!o && !!aktiv && groupKeyOf(o) === aktiv;
+                }).map((l) => (
                   <g key={l.id}>
                     <path d={`M${l.x1} ${l.y1} C${l.x1 + 30} ${l.y1} ${l.x2 - 30} ${l.y2} ${l.x2} ${l.y2}`} />
                     <polygon points={`${l.x2},${l.y2} ${l.x2 - 8},${l.y2 - 4} ${l.x2 - 8},${l.y2 + 4}`} />
@@ -3254,6 +3308,247 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
       </div>
     );
   };
+  // Aufeinanderfolgende Positionen desselben Auftrags in einer Spalte: eine Karte (wie ein Balken im Zeitstrahl). Mit Suche oder Filter einzeln.
+  const boardGroupsOf = (col) => {
+    const out = [];
+    col.cards.forEach((o) => {
+      const k = groupKeyOf(o);
+      const last = out[out.length - 1];
+      if (boardDrag && last && last.key === k) last.items.push(o);
+      else out.push({ key: k, items: [o] });
+    });
+    return out;
+  };
+  const boardGroupCard = (grp, col) => {
+    const first = grp.items[0];
+    const ids = grp.items.map((o) => o.id);
+    const g = groupByKey.get(grp.key);
+    const pill = pillOf(g);
+    const hours = grp.items.reduce((s, o) => s + (o.hours || 0), 0);
+    const its = col.machine ? grp.items.map((o) => itemById.get(o.id)?.it).filter((x) => x && x.scheduled) : [];
+    const when = its.length ? `${fmtShort(dateOf(Math.min(...its.map((i) => i.pastStart ?? i.start))))} bis ${fmtShort(endDateOf(Math.max(...its.map((i) => i.end))))}` : "";
+    const avs = grp.items.map((o) => avPill(o.id));
+    const worst = avs.reduce((a, b) => (b.done / (b.total || 1) < a.done / (a.total || 1) ? b : a), avs[0]);
+    const miss = notReady(ids);
+    const openKey = col.id + "|" + grp.key + "|" + first.id;
+    const isOpen = !!boardOpen[openKey];
+    const dragged = dragActive && ids.some((id) => drag.ids.includes(id));
+    return (
+      <div key={"g" + first.id} className={`bd-group${isOpen ? " open" : ""}`}>
+        <div
+          {...{ "data-card": first.id }}
+          className={`bd-card bd-gcard${boardDrag ? " can" : ""}${dragged ? " dragging" : ""}${miss.length ? " nostart" : ""}`}
+          onPointerDown={boardDrag ? (e) => startDrag(e, { ids, label: g ? g.label : groupLabelOf(first), sub: `${grp.items.length} Positionen`, toggle: null, fromBoard: true }) : undefined}
+          onClick={() => setBoardOpen((prev) => ({ ...prev, [openKey]: !prev[openKey] }))}
+          title={`${grp.items.map((o) => posNo(o)).join(", ")} · Klicken zum ${isOpen ? "Zuklappen" : "Aufklappen"}, ziehen verschiebt alle`}
+        >
+          <div className="bd-top">
+            <Thumb src={partImg(first)} size={36} />
+            <div className="bd-title">
+              <b>{g ? g.label : groupLabelOf(first)}</b>
+              <span className="bd-no">{grp.items.length} Positionen</span>
+            </div>
+            <span className="bd-tog" aria-hidden="true">{isOpen ? "▾" : "▸"}</span>
+          </div>
+          {first.customer && <div className="bd-prod">{first.customer}</div>}
+          <div className="bd-facts">
+            <span>{fmtH(round1(hours))} h</span>
+            {when && <span className="bd-when">{when}</span>}
+          </div>
+          <div className="bd-chips">
+            {pill ? <span className={`pill ${pill.cls}`}>{pill.text}</span> : null}
+            <span className={`av ${worst.s.ready ? "bereit" : ""}`} title="Schlechtester AV-Stand der Positionen">
+              AV {worst.done}/{worst.total}
+            </span>
+            {miss.length > 0 && <span className="pill warn" title={`Nicht startklar: ${miss.join(", ")}`}>nicht startklar</span>}
+          </div>
+        </div>
+        {isOpen && <div className="bd-sub">{grp.items.map((o) => boardCardOf(o, col))}</div>}
+      </div>
+    );
+  };
+  // ---------- Übersicht: Arbeitsliste links, Maschinen als Warteschlangen rechts ----------
+  const uvDot = (it) => {
+    if (it.waitReason === "dep") return { c: "var(--faint)", note: "wartet auf Arbeitsgang davor" };
+    const miss = startklar(it.o, checks) || [];
+    if (miss.length) return { c: "var(--warn)", note: "fehlt: " + miss.join(", ") };
+    return { c: "var(--ok)", note: "startklar" };
+  };
+  const uvLate = (o) => {
+    const g = groupByKey.get(groupKeyOf(o));
+    if (!g) return null;
+    if (g.status === "late") return { cls: "bad", text: `+${g.lateDays} T` };
+    if (g.status === "tight" && g.diff != null) return { cls: "warn", text: `Puffer ${Math.max(1, Math.floor(-g.diff))} T` };
+    return null;
+  };
+  const uvMachine = (p) => {
+    const sched = p.items.filter((it) => it.scheduled);
+    const nowIt = sched.find((it) => it.pastStart != null || it.start <= todayOff + 0.05) || null;
+    const rest = sched.filter((it) => it !== nowIt);
+    const groupsQ = [];
+    rest.forEach((it) => {
+      const k = groupKeyOf(it.o);
+      const last = groupsQ[groupsQ.length - 1];
+      if (last && last.key === k) last.items.push(it);
+      else groupsQ.push({ key: k, items: [it] });
+    });
+    const shown = groupsQ.slice(0, 6);
+    const hidden = groupsQ.slice(6);
+    const restH = sched.reduce((s, it) => s + remainingOf(it.o), 0);
+    const nowO = nowIt ? nowIt.o : null;
+    const nowLate = nowO ? uvLate(nowO) : null;
+    const nowWho = nowO ? [...new Set(["programmierung", "ruesten", "fraesen"].map((a) => whoOf(nowO, a)).filter(Boolean))] : [];
+    return (
+      <div key={p.m.id} className="uv-col" style={{ "--mc": p.m.c }}>
+        <div className="uv-head">
+          <MTile c={p.m.c} img={p.m.img} imgZoom={p.m.imgZoom} size={46} title={p.m.name} />
+          <div className="uv-hname"><b>{p.m.short}</b><small>{fmtH(round1(restH))} h geplant{p.freeAt != null ? ` · frei ab ${fmtShort(dateOf(p.freeAt))}` : ""}</small></div>
+          <Ampel machine={p.m.id} />
+        </div>
+        <div className={`uv-now${nowO ? "" : " empty"}`}>
+          <div className="uv-cap">LÄUFT JETZT</div>
+          {nowO ? (
+            <button type="button" className="uv-nowbtn" onClick={() => openDetail(nowO.id)}>
+              <div className="uv-row1">
+                {nowWho.slice(0, 2).map((n) => <Avatar key={n} name={n} size={24} />)}
+                <b>{groupLabelOf(nowO)}</b>
+                <span className="uv-no">{posNo(nowO)}</span>
+                <span style={{ flexGrow: 1 }} />
+                {nowLate && <em className={`tag ${nowLate.cls}`} style={{ fontStyle: "normal" }}>{nowLate.text}</em>}
+              </div>
+              <div className="uv-part">{nowO.product || ""}</div>
+              <div className="uv-prog"><i style={{ width: `${nowIt.percent || 0}%` }} /></div>
+            </button>
+          ) : (
+            <div className="uv-part">Nichts geplant</div>
+          )}
+        </div>
+        <div className="uv-cap">ALS NÄCHSTES</div>
+        <div className="uv-list">
+          {shown.map((grp) => {
+            const it0 = grp.items[0];
+            const multi = grp.items.length > 1;
+            const key = p.m.id + "|" + grp.key + "|" + it0.o.id;
+            const open = !!uvOpen[key];
+            const dots = grp.items.map(uvDot);
+            const dot = dots.find((d) => d.c === "var(--warn)") || dots.find((d) => d.c === "var(--faint)") || dots[0];
+            const late = uvLate(it0.o);
+            const h = grp.items.reduce((s, it) => s + remainingOf(it.o), 0);
+            return (
+              <div key={key} className="uv-q">
+                <button type="button" className="uv-item" onClick={() => (multi ? setUvOpen((v) => ({ ...v, [key]: !v[key] })) : openDetail(it0.o.id))} title={multi ? "Klicken zum Aufklappen" : "Details öffnen"}>
+                  <i className="uv-dot" style={{ "--c": dot.c }} />
+                  <span className="uv-main">
+                    <span className="uv-row1"><b>{groupLabelOf(it0.o)}</b><span className="uv-no">{multi ? `${grp.items.length} Pos.` : posNo(it0.o)}</span><span className="uv-h">{fmtH(round1(h))} h</span></span>
+                    <span className="uv-note" style={{ color: dot.c === "var(--ok)" ? "var(--ok)" : dot.c === "var(--warn)" ? "var(--warn)" : "var(--muted)" }}>{dot.note}</span>
+                  </span>
+                  <span className="uv-side">
+                    <span className="uv-when">{fmtShort(dateOf(it0.pastStart ?? it0.start))}</span>
+                    {late && <em className={`tag ${late.cls}`} style={{ fontStyle: "normal" }}>{late.text}</em>}
+                    {multi && <span className="uv-tog">{open ? "▾" : "▸"}</span>}
+                  </span>
+                </button>
+                {multi && open && (
+                  <div className="uv-sub">
+                    {grp.items.map((it) => {
+                      const d = uvDot(it);
+                      return (
+                        <button key={it.o.id} type="button" className="uv-item small" onClick={() => openDetail(it.o.id)}>
+                          <i className="uv-dot" style={{ "--c": d.c }} />
+                          <span className="uv-main"><span className="uv-row1"><span className="uv-no">{posNo(it.o)}</span><span className="uv-h">{fmtH(round1(remainingOf(it.o)))} h</span></span><span className="uv-note">{it.o.product || ""}</span></span>
+                          <span className="uv-when">{fmtShort(dateOf(it.start))}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          {!shown.length && <div className="uv-part">Keine weiteren Aufträge</div>}
+        </div>
+        {hidden.length > 0 && (
+          <button type="button" className="uv-more" onClick={() => setTab("zeit")}>
+            + {hidden.length} weitere bis {fmtShort(endDateOf(hidden[hidden.length - 1].items[hidden[hidden.length - 1].items.length - 1].end))} · im Zeitstrahl
+          </button>
+        )}
+      </div>
+    );
+  };
+  const uvLanes = () => {
+    const list = orders.filter((o) => !o.done && LANE_IDS.includes(o.machine)).sort((a, b) => (a.extern_start || "9999").localeCompare(b.extern_start || "9999"));
+    return (
+      <div className="uv-col lanes">
+        <div className="uv-head"><LaneTile id="qs" c="var(--qs)" /><div className="uv-hname"><b>QS · Extern</b><small>{list.length} Positionen</small></div></div>
+        <div className="uv-list">
+          {list.slice(0, 10).map((o) => {
+            const lane = laneOf(o.machine);
+            const end = o.extern_start ? addDays(o.extern_start, daysIn(o)) : null;
+            const over = end && end < today;
+            return (
+              <button key={o.id} type="button" className="uv-item" onClick={() => openDetail(o.id)}>
+                <i className="uv-dot" style={{ "--c": over ? "var(--bad)" : lane ? lane.c : "var(--faint)" }} />
+                <span className="uv-main"><span className="uv-row1"><b>{groupLabelOf(o)}</b><span className="uv-no">{posNo(o)}</span></span><span className="uv-note">{lane ? lane.name : o.machine}{o.supplier ? " · " + o.supplier : ""}</span></span>
+                <span className="uv-side"><span className="uv-when" style={over ? { color: "var(--bad)", fontWeight: 600 } : undefined}>{end ? (over ? "überfällig " : "bis ") + fmtShort(end) : "ohne Beginn"}</span></span>
+              </button>
+            );
+          })}
+          {list.length > 10 && <button type="button" className="uv-more" onClick={() => setTab("extern")}>+ {list.length - 10} weitere · Extern</button>}
+          {!list.length && <div className="uv-part">Nichts in QS oder extern</div>}
+        </div>
+      </div>
+    );
+  };
+  const uebersichtView = (
+    <div className="uv rise" style={{ "--i": 2 }}>
+      <aside className="uv-left">
+        <PrioLeiste data={prio} setData={setPrio} spaet={prioSpaet} onOpen={(id) => openDetail(id)} toast={toast} />
+        <Arbeitskorb
+          reloadKey={fwKey}
+          onJump={jump}
+          onCounts={setKorb}
+          onChanged={() => fetch("/api/orders").then((r) => r.json()).then((d) => setOrders(d.orders)).catch(() => {})}
+          onHighlight={(ids) => {
+            setVorschlagIds(ids);
+            setHl("vorschlag");
+            setHlSel(ids.length ? { ids, anchor: ids[0] } : null);
+            setTab("zeit");
+          }}
+        />
+        <div className="card uv-pool">
+          <div className="uv-ptop"><b>Noch nicht eingeplant</b><span className="uv-no">{poolOrders.length}</span></div>
+          {poolGroups.slice(0, 6).map((g) => (
+            <div key={g.key} className="uv-pg">
+              <div className="uv-row1"><b>{g.label}</b><span className="uv-no">{g.items.length} Pos.</span><span style={{ flexGrow: 1 }} /><span className="uv-when" style={g.due && g.due < today ? { color: "var(--bad)", fontWeight: 600 } : undefined}>{g.due ? "Termin " + fmtShort(g.due) : "ohne Termin"}</span></div>
+              {g.items.slice(0, 3).map((o) => {
+                const v = (platz[o.id] || [])[0];
+                return (
+                  <div key={o.id} className="uv-prow">
+                    <span className="uv-no">{posNo(o)}</span>
+                    <span className="uv-h">{o.hours > 0 ? fmtH(round1(o.hours)) + " h" : "ohne Stunden"}</span>
+                    <span style={{ flexGrow: 1 }} />
+                    {v ? (
+                      <button type="button" className="btn sm" onClick={() => placeAt(o, v.machine, v.platz)} title={`Bester Platz: ${v.maschine}, Platz ${v.platz}${v.fertig ? ", fertig ca. " + fmtShort(v.fertig) : ""}`}>
+                        → {v.maschine}
+                      </button>
+                    ) : (
+                      <button type="button" className="btn sm quiet" onClick={() => openDetail(o.id)}>Details</button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+          {!poolOrders.length && <div className="uv-part">Alles eingeplant ✓</div>}
+          {poolGroups.length > 6 && <button type="button" className="uv-more" onClick={() => { setTab("zeit"); scrollTo("pool"); }}>+ {poolGroups.length - 6} weitere Aufträge</button>}
+        </div>
+      </aside>
+      <section className="uv-cols" aria-label="Maschinen">
+        {plan.map((p) => uvMachine(p))}
+        {uvLanes()}
+      </section>
+    </div>
+  );
   const boardCard = (
     <div className="card" id="board">
       <div className="sec-head">
@@ -3289,7 +3584,7 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
               {col.late > 0 && <span className="pill bad">{col.late} verspätet</span>}
             </div>
             <div ref={(el) => (boardCols.current[col.id] = el)} className={`bd-body${dragActive && drag.target?.machine === col.id ? " droptarget" : ""}`}>
-              {col.cards.map((o) => boardCardOf(o, col))}
+              {boardGroupsOf(col).map((grp) => (grp.items.length > 1 ? boardGroupCard(grp, col) : boardCardOf(grp.items[0], col)))}
               {col.cards.length === 0 && <div className="bd-empty">{col.all.length === 0 ? "Keine Aufträge" : "Nichts gefunden"}</div>}
             </div>
           </div>
@@ -3740,9 +4035,10 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
         </div>
       </div>
 
-      <PrioLeiste data={prio} setData={setPrio} spaet={prioSpaet} onOpen={(id) => { setTab("zeit"); openDetail(id); }} toast={toast} />
+      {tab !== "uebersicht" && <PrioLeiste data={prio} setData={setPrio} spaet={prioSpaet} onOpen={(id) => { setTab("zeit"); openDetail(id); }} toast={toast} />}
 
-      <Arbeitskorb
+      {tab !== "uebersicht" && <Arbeitskorb
+        compact
         reloadKey={fwKey}
         onJump={jump}
         onCounts={setKorb}
@@ -3754,7 +4050,7 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
           setTab("zeit");
           scrollTo("planverbessern");
         }}
-      />
+      />}
 
       {preview && (
         <div className="note warn rise" style={{ "--i": 1 }}>
@@ -3777,9 +4073,9 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
         </div>
       )}
 
-      <div className="card stats rise" style={{ "--i": 1 }}>
+      <div className="card stats slim rise" style={{ "--i": 1 }}>
         <button className={`stat${hl === "late" ? " active" : ""}`} type="button" onClick={() => { setHl(hl === "late" ? null : "late"); setHlSel(null); setTab("zeit"); }}>
-          <span className="k"><i className="dot" style={{ "--c": "var(--bad)" }} /><span>Liefertermin gefährdet</span></span>
+          <span className="k"><i className="dot" style={{ "--c": "var(--bad)" }} /><span title="Aufträge, die laut Plan nach dem Liefertermin fertig werden">Zu spät laut Plan</span></span>
           <b><span>{warnings.length}</span> {warnings.length === 1 ? "Auftrag" : "Aufträge"}</b>
         </button>
         <button className={`stat${hl === "pool" ? " active" : ""}`} type="button" onClick={() => { setHl(hl === "pool" ? null : "pool"); setHlSel(null); setTab("zeit"); }}>
@@ -3787,7 +4083,7 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
           <b><span>{poolOrders.length}</span> Positionen</b>
         </button>
         <button className={`stat${hl === "soon" ? " active" : ""}`} type="button" onClick={() => { setHl(hl === "soon" ? null : "soon"); setHlSel(null); setTab("zeit"); }}>
-          <span className="k"><i className="dot" style={{ "--c": "var(--warn)" }} /><span>Starten bald, nicht bereit</span></span>
+          <span className="k"><i className="dot" style={{ "--c": "var(--warn)" }} /><span title="Positionen, die in den nächsten 7 Tagen starten und deren AV nicht fertig ist (auch die schon überfälligen)">Start in 7 Tagen, nicht bereit</span></span>
           <b><span>{urgentIds.size}</span> Positionen</b>
         </button>
         <div className="stat">
@@ -3797,6 +4093,9 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
       </div>
 
       <div className="tabs rise" style={{ "--i": 2 }}>
+        <button type="button" className={tab === "uebersicht" ? "on" : ""} onClick={() => setTab("uebersicht")} title="Was läuft, was kommt, was heute zu tun ist">
+          Übersicht
+        </button>
         <button type="button" className={tab === "zeit" ? "on" : ""} onClick={() => setTab("zeit")}>
           Zeitstrahl
         </button>
@@ -3824,6 +4123,8 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
           Einstellungen
         </button>
       </div>
+
+      {tab === "uebersicht" && uebersichtView}
 
       {tab === "zeit" && (
         <>
