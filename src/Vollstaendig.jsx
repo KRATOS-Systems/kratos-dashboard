@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { daysBetween, fmtShort, todayStr } from "./lib.js";
+import { MACHINES, daysBetween, fmtShort, todayStr } from "./lib.js";
+import { useToast } from "./ui.jsx";
+
+const PLACE = { "": "nicht eingeplant", qs: "QS", extern: "Oberfläche extern", extern_fert: "Fertigung extern", versand: "Versand" };
+const placeName = (id) => (MACHINES.find((m) => m.id === id) || {}).short || PLACE[id] || id || "nicht eingeplant";
 
 // Vollständigkeit: Jeder bestätigte Kundenauftrag muss in der Arbeitsvorbereitung oder Planung sichtbar sein.
 // Zeigt das Ergebnis der Prüfung nach dem letzten Odoo-Abgleich: fehlende Fertigungsaufträge (Differenz, muss null sein),
@@ -15,6 +19,7 @@ const post = (url, body) =>
   });
 
 export default function Vollstaendig({ compact = false, onChanged }) {
+  const toast = useToast();
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -52,7 +57,25 @@ export default function Vollstaendig({ compact = false, onChanged }) {
     }
     setBusy(false);
   };
-  const check = () => act(() => post("/api/odoo/vollstaendigkeit"));
+  // Nach dem Prüfen sagen, was herauskam (sonst sieht ein unverändertes Ergebnis aus, als wäre nichts passiert)
+  const check = () =>
+    act(async () => {
+      const before = (data.result && data.result.fehlt ? data.result.fehlt.length : 0);
+      const j = await post("/api/odoo/vollstaendigkeit");
+      const n = j.result && j.result.fehlt ? j.result.fehlt.length : 0;
+      toast(
+        n === 0
+          ? "Geprüft: Kein bestätigter Kundenauftrag fehlt"
+          : `Geprüft: ${n === before ? "unverändert, " : ""}${n} ${plural(n, "Kundenauftrag fehlt", "Kundenaufträge fehlen")} weiterhin. Die Prüfung holt nichts herein, dafür „Übernehmen“ oder „Karte umhängen“ nutzen`
+      );
+      return j;
+    });
+  const relink = (h) =>
+    act(async () => {
+      const j = await post("/api/odoo/umhaengen", { cardId: h.cardId, ref: h.ref });
+      toast(`Karte von ${j.from} auf ${j.ref} umgehängt`);
+      return j;
+    });
   const takeOver = (source) =>
     act(async () => {
       await post("/api/odoo/nachholen", { source, force: true });
@@ -138,17 +161,46 @@ export default function Vollstaendig({ compact = false, onChanged }) {
 
       {fehlt.length > 0 && (
         <div className="vo-list">
-          {fehlt.map((e) =>
-            row(
-              e,
-              <>
-                <span title="Fertigungsaufträge, die in der App fehlen">{e.refs.join(", ")}</span>
-                <button type="button" className="btn sm" disabled={busy} onClick={() => takeOver(e.source)}>
-                  Übernehmen
-                </button>
-              </>
-            )
-          )}
+          {fehlt.map((e) => {
+            const hints = e.hints || [];
+            const relinks = hints.filter((h) => h.kind === "umhaengen");
+            const ext = hints.filter((h) => h.kind === "extern");
+            return (
+              <React.Fragment key={e.source}>
+                {row(
+                  e,
+                  <>
+                    <span title="Fertigungsaufträge, die in der App fehlen">
+                      {e.refs.map((x) => ((e.drafts || []).includes(x) ? `${x} (Entwurf)` : x)).join(", ")}
+                    </span>
+                    {/* Übernehmen legt neue Karten an. Ersetzt ein FA eine vorhandene Karte, erst umhängen, sonst steht das Teil doppelt da */}
+                    {!relinks.length && (
+                      <button type="button" className="btn sm" disabled={busy} onClick={() => takeOver(e.source)} title={ext.length ? "Legt trotzdem eigene Karten an, auch wenn das Teil schon als Fremdfertigung da ist" : "Legt die fehlenden Fertigungsaufträge als Karten an"}>
+                        {ext.length ? "Trotzdem übernehmen" : "Übernehmen"}
+                      </button>
+                    )}
+                  </>
+                )}
+                {relinks.map((h) => (
+                  <div className="vo-hint" key={h.ref}>
+                    <span>
+                      <b>{h.ref}</b> ersetzt <b>{h.oldRef}</b> (in Odoo storniert oder gelöscht, gleiches Teil). Die Karte liegt auf <b>{placeName(h.machine)}</b> und bekommt die neue Nummer, Platz und AV-Stand bleiben.
+                    </span>
+                    <button type="button" className="btn sm" disabled={busy} onClick={() => relink(h)}>
+                      Karte umhängen
+                    </button>
+                  </div>
+                ))}
+                {ext.map((h) => (
+                  <div className="vo-hint" key={h.ref}>
+                    <span>
+                      Das Teil von <b>{h.ref}</b> steht schon als Fremdfertigung <b>{h.oldRef}</b> in der App ({placeName(h.machine)}). Wird es extern gefertigt, in Odoo {h.ref} stornieren. Wird es selbst gefertigt, übernehmen.
+                    </span>
+                  </div>
+                ))}
+              </React.Fragment>
+            );
+          })}
         </div>
       )}
 

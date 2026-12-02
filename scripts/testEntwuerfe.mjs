@@ -153,6 +153,43 @@ try {
   assert.ok(log.every((l) => /^(sale\.order|mrp\.production)\.write\((1162|1322|1385),/.test(l.call)), JSON.stringify(log));
   ok("Die App hat in Odoo nichts geändert");
 
+  // 10. Ersatz in Odoo (wie A01472 am 02.12.2026): FA01122 wird storniert, FA01499 für dasselbe Teil neu angelegt.
+  // Die Prüfung schlägt „Karte umhängen“ vor statt „Übernehmen“; danach trägt dieselbe Karte die neue Nummer, keine zweite Karte.
+  orders = (await api("GET", "/api/orders")).orders;
+  const card = row("FA01122");
+  await odooWrite("mrp.production", [1122], { state: "cancel" });
+  await fetch("http://localhost:8078/json/2/mrp.production/create", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "bearer t" },
+    body: JSON.stringify({ vals_list: [{ name: "FA01499", origin: "A01162", product_id: 2902, state: "confirmed", product_qty: 12 }] }),
+  });
+  // a) Der Abgleich (hier über „Jetzt prüfen“) hängt die Karte selbst um, statt eine zweite anzulegen
+  r = await api("POST", "/api/odoo/sync", { dryRun: false });
+  assert.deepEqual(r.relinked, [{ from: "FA01122", ref: "FA01499" }], JSON.stringify(r));
+  assert.equal(r.created.filter((c) => c.ref === "FA01499").length, 0);
+  orders = (await api("GET", "/api/orders")).orders;
+  assert.equal(row("FA01122"), undefined);
+  assert.equal(row("FA01499").id, card.id);
+  assert.equal(row("FA01499").order_no, "FA01499");
+  assert.equal(orders.filter((o) => o.source === "A01162" && !o.done).length, 1);
+  v = (await api("GET", "/api/odoo/vollstaendigkeit")).result;
+  assert.deepEqual(v.fehlt, []);
+  // b) Von Hand (Knopf „Karte umhängen“, falls der Abgleich ihn nicht selbst übernommen hat): FA01499 storniert, FA01500 neu
+  await odooWrite("mrp.production", [row("FA01499").odoo_id], { state: "cancel" });
+  await fetch("http://localhost:8078/json/2/mrp.production/create", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "bearer t" },
+    body: JSON.stringify({ vals_list: [{ name: "FA01500", origin: "A01162", product_id: 2902, state: "confirmed", product_qty: 12 }] }),
+  });
+  assert.equal((await api("POST", "/api/odoo/umhaengen", { cardId: row("FA01322").id, ref: "FA01500" })).status, 409, "anderes Teil / FA01322 noch offen");
+  r = await api("POST", "/api/odoo/umhaengen", { cardId: card.id, ref: "FA01500" });
+  assert.equal(r.status, 200, JSON.stringify(r));
+  assert.equal(r.from, "FA01499");
+  orders = (await api("GET", "/api/orders")).orders;
+  assert.equal(row("FA01500").id, card.id);
+  assert.equal((await api("POST", "/api/odoo/umhaengen", { cardId: card.id, ref: "FA01500" })).status, 409, "schon umgehängt");
+  ok("Ersetzter Fertigungsauftrag: Abgleich und Knopf hängen die Karte auf die neue Nummer um, kein Doppel");
+
   console.log(`Alle ${n} Prüfungen bestanden.`);
 } catch (err) {
   console.error("FEHLER:", err.message);

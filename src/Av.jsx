@@ -11,7 +11,7 @@ import { HilfeKnopf, SucheKnopf } from "./Bedienhilfe.jsx";
 import AvAktionen from "./AvAktionen.jsx";
 import { AvPaket, useFreigaben, aenderungen } from "./Freigaben.jsx";
 import { ArbeitsplanKette, ArbeitsplanPanel } from "./Arbeitsplan.jsx";
-import { deviation, fixInOdoo, useArbeitsplaene } from "./arbeitsplan.js";
+import { ODOO_CENTER, deviation, fixInOdoo, keepOf, useArbeitsplaene } from "./arbeitsplan.js";
 
 // Zeichnung und 3D-Modell werden erst geladen, wenn eine Zeile aufgeklappt wird (three.js ist groß)
 const FileThumbs = lazy(() => import("./PartDocs.jsx").then((m) => ({ default: m.FileThumbs })));
@@ -178,7 +178,7 @@ function AvPanel({ avStdOf = () => null, r, checks, orders, onSet, onBulk, peopl
           {o.odoo_bom === "muster" && <div className="avp-odoo">Stückliste in Odoo: nur Musterwerte (Referenz MUSTER), Maschine und Zeit noch nicht geprüft</div>}
           {o.odoo_bom === "none" && <div className="avp-odoo">Stückliste in Odoo: fehlt, damit gibt es keine Arbeitsgänge</div>}
           {o.odoo_bom === "leer" && <div className="avp-odoo">Stückliste in Odoo: ohne Arbeitsgänge</div>}
-          {ap && <ArbeitsplanPanel order={o} steps={ap.plans[o.odoo_id]} loaded={ap.loaded} error={ap.error} onFixed={ap.reload} />}
+          {ap && <ArbeitsplanPanel order={o} steps={ap.plans[o.odoo_id]} keep={keepOf(orders, o)} loaded={ap.loaded} error={ap.error} onFixed={ap.reload} />}
         </div>
       </div>
     </div>
@@ -194,25 +194,29 @@ export default function AvView({ avStdOf = () => null, orders, checks, planStart
   // Arbeitspläne aller offenen Positionen aus Odoo (Reihenfolge, Maschine, Status); Abweichung zur Karte wird markiert
   const openIds = useMemo(() => orders.filter((x) => !x.done && x.odoo_id && !LANE_IDS.includes(x.machine)).map((x) => x.odoo_id), [orders]);
   const ap = useArbeitsplaene(openIds);
-  const deviations = useMemo(() => orders.filter((x) => !x.done && x.odoo_id && deviation(ap.plans[x.odoo_id], x.machine)), [orders, ap.plans]);
-  const fixable = deviations.filter((x) => deviation(ap.plans[x.odoo_id], x.machine).canFix);
+  const devOf = (x) => deviation(ap.plans[x.odoo_id], x.machine, keepOf(orders, x));
+  const deviations = useMemo(() => orders.filter((x) => !x.done && x.odoo_id && devOf(x)), [orders, ap.plans]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fixable = deviations.filter((x) => devOf(x).canFix);
+  const placeholders = deviations.filter((x) => devOf(x).placeholder).length;
   const [fixing, setFixing] = useState(false);
   async function fixAll() {
     setFixing(true);
     let ok = 0;
     const problems = [];
     for (const x of fixable) {
+      const name = x.odoo_ref || posNo(x);
       try {
-        const r = await fixInOdoo(x.id, deviation(ap.plans[x.odoo_id], x.machine).fromId);
+        const r = await fixInOdoo(x.id, devOf(x).fromId);
         if (r.status === "umgestellt") ok++;
-        else if (r.status !== "passt") problems.push(x.odoo_ref || posNo(x));
-      } catch {
-        problems.push(x.odoo_ref || posNo(x));
+        else if (r.status !== "passt") problems.push(`${name}: ${r.text || "nicht umgestellt"}`);
+      } catch (err) {
+        problems.push(`${name}: ${err.message}`);
       }
     }
     await ap.reload();
     setFixing(false);
-    toast(`${ok} Arbeitspläne in Odoo umgestellt${problems.length ? `, nicht möglich bei ${problems.join(", ")}` : ""}`);
+    // Bei Problemen den Grund je Auftrag nennen, damit man weiß, was im Arbeitsplan zu prüfen ist
+    toast(`${ok} Arbeitspläne in Odoo umgestellt${problems.length ? `. Nicht möglich bei ${problems.join(" · ")}` : ""}`);
   }
   const [query, setQuery] = useState("");
   // Vorschläge der KI je Position (AV-Pakete), für das Zeichen in der Zeile
@@ -231,21 +235,23 @@ export default function AvView({ avStdOf = () => null, orders, checks, planStart
     });
   const [view, setViewState] = useState(() => (store("kratos-av-view") === "auftrag" ? "auftrag" : "dring"));
   const [person, setPersonState] = useState(() => store("kratos-av-person") || "");
-  // Von der Planung hierher gesprungen: Filter lösen, Position aufklappen und ins Bild holen
+  // Von der Planung hierher gesprungen oder im Hinweis angeklickt: Filter lösen, Position aufklappen und ins Bild holen
+  const [jump, setJump] = useState(null); // { id, n }: n, damit ein zweiter Klick auf dieselbe Position wieder springt
+  const target = focusId != null ? focusId : jump && jump.id;
   useEffect(() => {
-    if (focusId == null) return;
+    if (target == null) return;
     setQuery("");
     setPersonState("");
     setFilter("alle");
-    setOpen((prev) => new Set(prev).add(focusId));
+    setOpen((prev) => new Set(prev).add(target));
     const t = setTimeout(() => {
-      const el = document.querySelector(`[data-avrow="${focusId}"]`);
+      const el = document.querySelector(`[data-avrow="${target}"]`);
       if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
-      if (onFocusDone) onFocusDone();
+      if (focusId != null && onFocusDone) onFocusDone();
     }, 120);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focusId]);
+  }, [focusId, jump]);
   const setView = (v) => {
     setViewState(v);
     store("kratos-av-view", v);
@@ -479,7 +485,7 @@ export default function AvView({ avStdOf = () => null, orders, checks, planStart
           ) : (
             <span style={{ color: "var(--faint)" }}>nicht eingeplant</span>
           )}
-          {o.odoo_id && ap.plans[o.odoo_id] && <div><ArbeitsplanKette steps={ap.plans[o.odoo_id]} cardMachineId={o.machine} /></div>}
+          {o.odoo_id && ap.plans[o.odoo_id] && <div><ArbeitsplanKette steps={ap.plans[o.odoo_id]} cardMachineId={o.machine} keep={keepOf(orders, o)} /></div>}
         </td>
         <td>{mussCell(r)}</td>
         {AV_ITEMS.map((it) => cell(r, it))}
@@ -524,14 +530,41 @@ export default function AvView({ avStdOf = () => null, orders, checks, planStart
           {deviations.length > 0 && (
             <div className="apl-warn apl-top" role="status">
               <span>
-                Bei {deviations.length} {deviations.length === 1 ? "Position" : "Positionen"} steht in Odoo eine andere Maschine im Arbeitsplan als die Karte in der Planung
-                {fixable.length < deviations.length ? ` (${deviations.length - fixable.length} davon haben schon begonnen)` : ""}. Gestempelt wird auf den Arbeitsgang in Odoo.
+                Bei {deviations.length} {deviations.length === 1 ? "Position passt" : "Positionen passt"} die Maschine im Odoo-Arbeitsplan nicht zur Karte in der Planung
+                {(() => {
+                  const parts = [placeholders ? `${placeholders} noch ohne Maschine` : "", fixable.length < deviations.length ? `${deviations.length - fixable.length} schon begonnen` : ""].filter(Boolean);
+                  return parts.length ? ` (${parts.join(", ")})` : "";
+                })()}
+                . Gestempelt wird auf den Arbeitsgang in Odoo.
               </span>
               {fixable.length > 0 && (
                 <button type="button" className="btn sm" disabled={fixing} onClick={fixAll}>
                   {fixing ? "Stelle um …" : `${fixable.length} in Odoo umstellen`}
                 </button>
               )}
+              {/* Welche Positionen es sind: Klick springt zur Zeile, begonnene haben einen Link auf den Fertigungsauftrag in Odoo */}
+              <ul className="apl-list">
+                {deviations.map((x) => {
+                  const d = devOf(x);
+                  const odoo = d.steps.map((s) => s.machine).filter((v, i, a) => a.indexOf(v) === i && !/rüsten$/i.test(v)).join(", ") || d.steps.map((s) => s.machine).join(", ");
+                  return (
+                    <li key={x.id}>
+                      <button type="button" className="apl-jump" onClick={() => setJump({ id: x.id, n: Date.now() })} title="Zur Zeile springen und aufklappen">
+                        {posNo(x)}
+                      </button>
+                      <span>
+                        {" "}· Karte {ODOO_CENTER[x.machine] || x.machine}, Odoo {d.placeholder ? "noch ohne Maschine" : odoo}
+                        {d.canFix ? "" : " · hat schon begonnen, bitte in Odoo von Hand umstellen"}
+                      </span>
+                      {!d.canFix && ap.odooUrl && x.odoo_id && (
+                        <a className="apl-odoo" href={`${ap.odooUrl}/odoo/mrp.production/${x.odoo_id}`} target="_blank" rel="noreferrer">
+                          In Odoo öffnen
+                        </a>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           )}
         </div>

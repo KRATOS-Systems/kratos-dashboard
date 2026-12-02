@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
+import { deviation } from "../src/arbeitsplan.js";
 
 const ODOO_PORT = 8073;
 const APP_PORT = 3057;
@@ -142,6 +143,23 @@ try {
   setCard(c1314, "");
   assert.equal((await api("POST", "/api/planung/odoo-maschine", { orderId: c1314 })).status, 400);
   ok("„In Odoo umstellen“ gleicht eine abweichende Karte an, ein zweiter Klick sagt „passt“, ohne Maschine oder unbekannt wird abgelehnt");
+
+  // In Arbeitsgänge aufgeteilt: AG 1 auf der EVO, AG 2 auf der M1. In Odoo hängt AG 1 noch am Platzhalter „Maschine offen“, AG 2 an der M1.
+  // Die Anzeige meldet den Platzhalter (nicht das Fräsen von AG 2), der Knopf stellt nur den Platzhalter auf die EVO, AG 2 bleibt.
+  const ag1 = addCard("dmu40", "FA01315", 1315);
+  addCard("m1", "FA01315 AG 2", 1315);
+  const steps1315 = (await api("GET", "/api/planung/arbeitsplaene?ids=1315")).plans[1315];
+  const dev = deviation(steps1315, "dmu40", ["m1"]);
+  assert.ok(dev && dev.placeholder && dev.canFix, JSON.stringify(dev));
+  assert.deepEqual(dev.steps.map((s) => s.id), [7500, 7501]);
+  assert.equal(deviation(steps1315, "m1", ["dmu40"]), null, "AG 2 auf der M1 passt");
+  r = await api("POST", "/api/planung/odoo-maschine", { orderId: ag1, from: dev.fromId || "" });
+  assert.equal(r.status, "umgestellt", JSON.stringify(r));
+  assert.deepEqual(await plan(1315), ["Rüsten@DMU 40 EVO Rüsten", "Fräsen@DMU 40 EVO", "Rüsten@DMG M1 Rüsten", "Fräsen@DMG M1"]);
+  assert.equal(deviation((await api("GET", "/api/planung/arbeitsplaene?ids=1315")).plans[1315], "dmu40", ["m1"]), null);
+  // Wie vor der Korrektur (Knopf schickte die M1 als bisherige Maschine): auch dann bleibt AG 2 auf der M1
+  assert.equal((await api("POST", "/api/planung/odoo-maschine", { orderId: ag1, from: "m1" })).status, "passt");
+  ok("Aufgeteilte Position: Platzhalter von AG 1 kommt auf die Maschine der Karte, das Fräsen von AG 2 bleibt");
 
   // Ampel: gestempelt wird auf den Arbeitsgang in Odoo (EVO), die Karte steht auf der M1 -> die Lampe der M1 leuchtet
   assert.equal((await api("POST", "/api/bde/login", { id: 2, pin: "2222" })).status, 200);

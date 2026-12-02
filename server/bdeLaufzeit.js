@@ -537,7 +537,9 @@ export default function registerBdeLaufzeit(app, ctx) {
   const UNSTARTED = ["blocked", "pending", "waiting", "ready"];
   const lc = (v) => String(v || "").trim().toLowerCase();
   const started = (w) => !UNSTARTED.includes(w.state) || (w.duration || 0) > 0;
-  async function moveMachine(productionId, fromKey, toKey, { ganz = false } = {}) {
+  // keep: Maschinen der anderen Karten desselben Fertigungsauftrags (in Arbeitsgänge aufgeteilt). Deren Fräsen gehört zum anderen Arbeitsgang
+  // und wird nie umgestellt; übrig bleibt meist der Platzhalter „Fräsen (Maschine offen)“ aus der Musterstückliste.
+  async function moveMachine(productionId, fromKey, toKey, { ganz = false, keep = [] } = {}) {
     const target = PLAN_MACHINES[toKey];
     if (!target || !Number.isInteger(productionId) || productionId <= 0) return { status: "nichts", text: "" };
     if (!odoo.writeEnabled) return { status: "aus", text: "Bedienen ist nicht freigeschaltet, in Odoo wurde nichts geändert" };
@@ -548,12 +550,20 @@ export default function registerBdeLaufzeit(app, ctx) {
     const fraesen = open.filter((w) => stepOfWo(w) === "Fräsen");
     if (!fraesen.length) return { status: "nichts", text: "" };
     const fromName = PLAN_MACHINES[fromKey] || null;
-    let cands = fraesen;
-    if (cands.length > 1) cands = fraesen.filter((w) => (fromName && lc(machineOf(w)) === lc(fromName)) || baseName(machineOf(w)) === "fräsen");
+    const keepNames = new Set(keep.map((k) => PLAN_MACHINES[k]).filter((n) => n && lc(n) !== lc(target)).map(lc));
+    const own = keepNames.size ? fraesen.filter((w) => !keepNames.has(lc(machineOf(w)))) : fraesen;
+    if (!own.length) return { status: "nichts", text: "" };
+    if (own.some((w) => lc(machineOf(w)) === lc(pair.name))) return { status: "passt", text: "" };
+    let cands = own;
+    if (cands.length > 1) cands = own.filter((w) => (fromName && lc(machineOf(w)) === lc(fromName)) || baseName(machineOf(w)) === "fräsen");
     // Steht die Karte für den ganzen Auftrag (nicht in Arbeitsgänge aufgeteilt) und liegen alle offenen Fräsen auf demselben Platz
     // (z. B. zweimal „Fräsen (Maschine offen)“ aus der Musterstückliste), werden sie zusammen umgestellt, jedes mit seinem Rüsten.
     if (cands.length > 1 && ganz && new Set(fraesen.map((w) => lc(machineOf(w)))).size === 1) return moveAll(productionId, open, fraesen, pair);
-    if (cands.length !== 1) return { status: "mehrdeutig", text: "Der Auftrag hat mehrere offene Fräsen in Odoo, deshalb wurde dort nichts geändert. Bitte im Arbeitsplan prüfen" };
+    if (cands.length !== 1)
+      return {
+        status: "mehrdeutig",
+        text: `Der Auftrag hat mehrere offene Fräsen in Odoo (${own.map(machineOf).join(", ")}) und es ist nicht eindeutig, welches zu dieser Karte gehört. Dort wurde nichts geändert, bitte im Arbeitsplan prüfen`,
+      };
     const f = cands[0];
     const fromCenter = machineOf(f);
     if (lc(fromCenter) === lc(pair.name)) return { status: "passt", text: "" };
