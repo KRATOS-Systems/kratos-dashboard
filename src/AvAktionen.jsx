@@ -120,7 +120,7 @@ export default function AvAktionen({ orderId, onChanged }) {
               )}
             </div>
             {m && m.fehlt && m.moeglich && opt && (
-              <button type="button" className="btn sm primary" disabled={!!busy || !d.schreiben} onClick={() => run("material", { form: opt.form })} title="Sucht den Artikel oder legt ihn nach AV001 an (Lieferant, Routen, Chargen) und trägt ihn in Stückliste und Fertigungsauftrag ein">
+              <button type="button" className="btn sm primary" disabled={!!busy || !d.schreiben} onClick={() => run("material", { form: opt.form })} title={m.stueckliste ? "Sucht den Artikel oder legt ihn nach AV001 an (Lieferant, Routen, Chargen) und trägt ihn in Stückliste und Fertigungsauftrag ein" : "Sucht den Artikel oder legt ihn nach AV001 an (Lieferant, Routen, Chargen) und trägt ihn nur in den Fertigungsauftrag ein. Die Stückliste bleibt unverändert (gemeinsame Vorlage oder keine vorhanden)."}>
                 {busy === "material" ? "Lege an …" : opt.vorhanden ? "Eintragen" : "Anlegen und eintragen"}
               </button>
             )}

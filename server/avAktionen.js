@@ -60,6 +60,11 @@ export function materialOptionen(werkstoff, rawPart) {
 
 const STEP = (name) => (/program/i.test(name) ? "prog" : /rüst|ruest/i.test(name) ? "setup" : /fräs|fraes/i.test(name) ? "mach" : null);
 
+// Gehört die Stückliste nur zu diesem Teil? Nur dann darf die App sie ändern (Zeiten, Materialzeile).
+// Eine gemeinsame Vorlage (z. B. eine allgemeine Muster-Stückliste eines anderen Artikels) gilt für viele Aufträge: dort nichts eintragen.
+const idOf = (v) => (Array.isArray(v) ? v[0] : v || null);
+export const eigeneStueckliste = (bom, pp) => !!bom && !!pp && idOf(bom.product_tmpl_id) != null && idOf(bom.product_tmpl_id) === idOf(pp.product_tmpl_id);
+
 export default function registerAvAktionen(app, db, { kalk = kalkFromEnv() } = {}) {
   const odoo = () => app.locals.odooBde;
   const sessionOf = (req) => (app.locals.bdeSession ? app.locals.bdeSession(req) : null);
@@ -103,7 +108,7 @@ export default function registerAvAktionen(app, db, { kalk = kalkFromEnv() } = {
     if (!(w.mach || []).length) return { moeglich: false, grund: "Der Auftrag hat in Odoo keinen Fräs-Arbeitsgang" };
     const o = byStep(ops);
     // Stückliste nur anfassen, wenn sie zu genau diesem Teil gehört (keine gemeinsame Vorlage)
-    const eigeneStl = !!bom && !!pp && m2oId(bom.product_tmpl_id) === m2oId(pp.product_tmpl_id) && (o.mach || []).length === 1 && (o.setup || []).length <= 1;
+    const eigeneStl = eigeneStueckliste(bom, pp) && (o.mach || []).length === 1 && (o.setup || []).length <= 1;
     const r1 = (x) => Math.round(x * 10) / 10;
     return {
       moeglich: true,
@@ -141,6 +146,8 @@ export default function registerAvAktionen(app, db, { kalk = kalkFromEnv() } = {
       vorschlag: opt.vorschlag,
       optionen: opt.optionen.map((x) => ({ ...x, vorhanden: (da.find((d) => d.name === x.name) || {}).id || null, mengeFa: x.art === "stange" ? x.menge * L.qty : L.qty })),
       fa: o.odoo_ref,
+      // false: gemeinsame Stückliste oder keine – das Material kommt dann nur in den Fertigungsauftrag
+      stueckliste: eigeneStueckliste(L.bom, L.pp),
     };
   }
 
@@ -227,7 +234,6 @@ export default function registerAvAktionen(app, db, { kalk = kalkFromEnv() } = {
       const x = m.optionen.find((y) => y.form === form);
       if (!x) return res.status(400).json({ error: "Unbekannte Form " + form });
       if (!["draft", "confirmed"].includes(L.prod.state)) return res.status(400).json({ error: `Der Fertigungsauftrag ist schon ${L.prod.state === "progress" ? "in Arbeit" : "abgeschlossen"}. Material bitte in Odoo eintragen` });
-      if (!L.bom) return res.status(400).json({ error: "Der Fertigungsauftrag hat keine Stückliste" });
       const done = [];
       let tmplId = x.vorhanden;
       if (!tmplId) {
@@ -248,8 +254,13 @@ export default function registerAvAktionen(app, db, { kalk = kalkFromEnv() } = {
       const [variant] = await rd("product.product", { domain: [["product_tmpl_id", "=", tmplId]], fields: ["id", "uom_id"], limit: 1 });
       if (!variant) return res.status(502).json({ error: "Der Artikel hat in Odoo keine Variante" });
       const uomId = m2oId(variant.uom_id);
-      await odoo().write("mrp.bom.line", "create", { vals_list: [{ bom_id: L.bom.id, product_id: variant.id, product_qty: x.menge, product_uom_id: uomId }] });
-      done.push(`Stückliste: ${x.name}, ${String(x.menge).replace(".", ",")} ${x.einheit === "mm" ? "mm" : "Stk"} je Teil`);
+      // Materialzeile nur in eine Stückliste, die zu genau diesem Teil gehört; eine gemeinsame Vorlage bleibt unberührt
+      if (eigeneStueckliste(L.bom, L.pp)) {
+        await odoo().write("mrp.bom.line", "create", { vals_list: [{ bom_id: L.bom.id, product_id: variant.id, product_qty: x.menge, product_uom_id: uomId }] });
+        done.push(`Stückliste: ${x.name}, ${String(x.menge).replace(".", ",")} ${x.einheit === "mm" ? "mm" : "Stk"} je Teil`);
+      } else {
+        done.push(L.bom ? "Stückliste nicht geändert: sie ist eine gemeinsame Vorlage für mehrere Teile" : "Keine Stückliste vorhanden: Material nur im Fertigungsauftrag eingetragen");
+      }
       await odoo().write("mrp.production", "write", {
         ids: [L.prod.id],
         vals: { move_raw_ids: [[0, 0, { product_id: variant.id, product_uom_qty: x.mengeFa, product_uom: uomId, location_id: m2oId(L.prod.location_src_id), location_dest_id: m2oId(L.prod.production_location_id), picking_type_id: m2oId(L.prod.picking_type_id), company_id: m2oId(L.prod.company_id) }]] },
@@ -268,6 +279,8 @@ export default function registerAvAktionen(app, db, { kalk = kalkFromEnv() } = {
     try {
       const L = await lage(o);
       if (L.prod.state !== "draft") return res.status(400).json({ error: `${L.prod.name} ist schon bestätigt` });
+      // Erst Material, dann bestätigen: ohne Komponente legt Odoo beim Bestätigen keine Materialanfrage an (AV001 5.7)
+      if (!L.moves.length && !L.lines.length) return res.status(400).json({ error: `${L.prod.name} hat noch kein Material. Erst Material eintragen, sonst legt Odoo beim Bestätigen keine Materialanfrage an.` });
       await odoo().write("mrp.production", "action_confirm", { ids: [L.prod.id] });
       try {
         db.prepare("UPDATE orders SET odoo_draft = 0 WHERE id = ?").run(o.id);

@@ -8,7 +8,8 @@
 // - Grundsatz: Jeder bestätigte Kundenauftrag muss in der Arbeitsvorbereitung oder Planung sichtbar sein. Als laufend gilt ein Kundenauftrag,
 //   der bestätigt ist und ab dem Stichtag ORDERS_SINCE bestellt wurde. Ältere offene Aufträge sind Altlasten und bleiben draußen.
 // - Entwürfe: Ein Fertigungsauftrag im Entwurf kommt ebenfalls, sobald sein Kundenauftrag laufend ist, gekennzeichnet als "nicht freigegeben".
-//   Bestätigt wird der Fertigungsauftrag in Odoo, die App ändert dort nichts. Entwürfe zu gelieferten oder stornierten Aufträgen bleiben draußen.
+//   Bestätigt wird der Fertigungsauftrag in Odoo oder über die AV-Aktionen (server/avAktionen.js), dieser Abgleich ändert dort nichts.
+//   Entwürfe zu gelieferten oder stornierten Aufträgen bleiben draußen.
 // - Nachholen: Ein offener Fertigungsauftrag eines laufenden Kundenauftrags, den die App nur als "bekannt" führt (z. B. vom ersten Abgleich), wird
 //   einmalig ergänzt. Testaufträge (Herkunft oder Artikel beginnt mit TEST) kommen nie herein.
 // - Vollständigkeit: Nach jedem Abgleich und auf Knopfdruck vergleicht die App alle laufenden, nicht vollständig gelieferten Kundenaufträge mit ihren
@@ -27,7 +28,8 @@
 //   Position noch keine stehen, einmalig und ohne etwas zu überschreiben. Maschine und Zeit laut Odoo stehen als Hinweis an der Position.
 // - Material: Eine bestätigte Einkaufsbestellung, deren Herkunft die FA-Nummer nennt und deren Ware noch nicht eingegangen ist, hält die Position
 //   in der Planung bis zum Liefertermin des Lieferanten zurück (nur Termin, die App bestellt nichts). Ist das Material in der AV als bereit gemeldet, gilt es nicht.
-// Odoo wird nur gelesen, und nur wenn ODOO_URL und ODOO_API_KEY gesetzt sind.
+// Dieser Abgleich liest Odoo nur, und nur wenn ODOO_URL und ODOO_API_KEY gesetzt sind. Geschrieben wird an anderer Stelle und nur mit BDE_WRITE=1:
+// AV-Aktionen (Zeiten, Material, FA bestätigen), Maschinenwechsel, Notizen und Versand (Erlaubnisliste in server/odooClient.js).
 
 import { staffName } from "../src/staffLib.js";
 

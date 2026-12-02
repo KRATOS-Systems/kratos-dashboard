@@ -157,7 +157,7 @@ function AvPanel({ avStdOf = () => null, r, checks, orders, onSet, onBulk, peopl
                     </select>
                     <input type="text" maxLength={500} placeholder={item.hint} value={st.note} onChange={(ev) => onSet(o.id, item.id, { note: ev.target.value })} />
                     {ids.length > 1 && (
-                      <button type="button" className="btn sm" title="Status und Termin dieses Punkts für alle Positionen des Auftrags übernehmen" onClick={() => onBulk(ids, item.id, { status: st.status, due: st.due, assignee: st.assignee || null })}>
+                      <button type="button" className="btn sm" title="Status, Termin und Zuständigen dieses Punkts für alle Positionen des Auftrags übernehmen (die Notiz nicht)" onClick={() => onBulk(ids, item.id, { status: st.status, due: st.due, assignee: st.assignee || null })}>
                         Für alle {ids.length}
                       </button>
                     )}
