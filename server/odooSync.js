@@ -481,6 +481,36 @@ export default function registerOdooSync(app, db, { isDate, nextPosition }) {
   // Was würde passieren? (ohne etwas zu schreiben)
   // wanted: A-Nummer -> Maschine aus der Odoo-Fertigungsplanung. Ein offener Fertigungsauftrag, den die App nicht kennt und der beim ersten
   // Abgleich nur als "bekannt" gemerkt wurde, wird einmalig ergänzt, wenn sein Auftrag dort offen steht.
+  // Karte (samt ihren Arbeitsgängen) auf einen anderen Fertigungsauftrag umhängen: FA-Nummer, Odoo-Verbindung, Gruppe; Platz, AV-Stand und Stunden bleiben
+  function relinkCard(from, ref, odooId) {
+    const order = "order_no = CASE WHEN order_no = ? THEN ? ELSE order_no END";
+    db.prepare(`UPDATE orders SET odoo_ref = ?, odoo_id = ?, ${order} WHERE odoo_ref = ? AND done = 0`).run(ref, odooId, from, ref, from);
+    db.prepare(`UPDATE orders SET parent_ref = ?, odoo_id = ?, ${order} WHERE parent_ref = ? AND done = 0`).run(ref, odooId, from, ref, from);
+    db.prepare("UPDATE orders SET part_group = ? WHERE part_group = ? AND done = 0").run(ref, from);
+    db.prepare("INSERT OR IGNORE INTO odoo_seen (odoo_id, first_seen) VALUES (?, ?)").run(odooId, new Date().toISOString());
+    console.log(`Karte von ${from} auf ${ref} umgehängt`);
+  }
+  // Neue Fertigungsaufträge, die einen in Odoo stornierten oder gelöschten ersetzen (gleicher Kundenauftrag, gleiches Teil, dessen Karte noch offen ist):
+  // Liefert [{ item, from }] – diese werden umgehängt statt als zweite Karte angelegt. Der Zustand der alten FA wird in Odoo nachgelesen,
+  // damit ein in Odoo erledigter (nicht ersetzter) Auftrag nie umgehängt wird.
+  async function findReplacements(created, items) {
+    const open = new Set(items.map((i) => i.odoo_ref));
+    const cards = db.prepare("SELECT odoo_ref, source, product FROM orders WHERE done = 0 AND odoo_ref LIKE 'FA%' AND source IS NOT NULL AND product IS NOT NULL").all().filter((c) => !open.has(c.odoo_ref));
+    const cand = created.map((i) => ({ i, cards: cards.filter((c) => c.source === i.source && c.product === i.product) })).filter((x) => x.i.source && x.i.product && x.cards.length);
+    if (!cand.length) return [];
+    const refs = [...new Set(cand.flatMap((x) => x.cards.map((c) => c.odoo_ref)))];
+    const alive = new Set((await odoo("mrp.production", "search_read", { domain: [["name", "in", refs], ["state", "!=", "cancel"]], fields: ["name"], limit: refs.length })).map((p) => String(p.name).trim()));
+    const used = new Set();
+    const out = [];
+    cand.forEach((x) => {
+      const c = x.cards.find((k) => !alive.has(k.odoo_ref) && !used.has(k.odoo_ref));
+      if (!c) return;
+      used.add(c.odoo_ref);
+      out.push({ item: x.i, from: c.odoo_ref });
+    });
+    return out;
+  }
+
   function computePlan(items, wanted = new Map(), force = null) {
     const seen = new Set(db.prepare("SELECT odoo_id FROM odoo_seen").all().map((r) => r.odoo_id));
     const inApp = new Map(db.prepare("SELECT id, odoo_ref, odoo_id, done, source, product, machine FROM orders WHERE odoo_ref LIKE 'FA%'").all().map((r) => [r.odoo_ref, r]));
@@ -642,7 +672,7 @@ export default function registerOdooSync(app, db, { isDate, nextPosition }) {
         if (isTestText(m2oName(p.product_id))) return;
         const o = String(p.origin || "").trim();
         if (!mos.has(o)) mos.set(o, []);
-        mos.get(o).push({ ref: String(p.name).trim(), state: p.state });
+        mos.get(o).push({ ref: String(p.name).trim(), state: p.state, id: p.id, product: Array.isArray(p.product_id) ? String(p.product_id[1]).slice(0, 200) : null });
       });
     }
     // Einkaufsbestellungen zu Kundenaufträgen (Herkunft enthält die A-Nummer); nicht lesbar = ohne Einkauf weiter, mit Vermerk
@@ -672,6 +702,33 @@ export default function registerOdooSync(app, db, { isDate, nextPosition }) {
       if (r.done === 0 && r.source) openBySource.set(r.source, (openBySource.get(r.source) || 0) + 1);
     });
     const OPEN = new Set([...OPEN_STATES, "draft"]);
+    // Offene Karten je Kundenauftrag, um zu erkennen, wofür ein fehlender Fertigungsauftrag steht
+    const cardsBySource = new Map();
+    db.prepare("SELECT id, odoo_ref, product, machine, source FROM orders WHERE done = 0 AND source IS NOT NULL AND odoo_ref IS NOT NULL").all().forEach((c) => {
+      if (!cardsBySource.has(c.source)) cardsBySource.set(c.source, []);
+      cardsBySource.get(c.source).push(c);
+    });
+    // Je fehlendem Fertigungsauftrag: Ersetzt er einen, der in Odoo storniert oder gelöscht ist und dessen Karte noch in der App steht
+    // (gleiches Teil) -> umhängen statt übernehmen (sonst stünde das Teil doppelt in der Planung).
+    // Steht dasselbe Teil schon als Fremdfertigung (Einkaufsbestellung) in der App -> Hinweis, Übernehmen würde es doppeln.
+    const suggest = (name, mine, missing) => {
+      const valid = new Set(mine.map((m) => m.ref));
+      const cards = cardsBySource.get(name) || [];
+      const used = new Set();
+      const out = [];
+      missing.forEach((m) => {
+        if (!m.product) return;
+        const old = cards.find((c) => /^FA/.test(c.odoo_ref) && !valid.has(c.odoo_ref) && c.product === m.product && !used.has(c.id));
+        if (old) {
+          used.add(old.id);
+          out.push({ ref: m.ref, kind: "umhaengen", cardId: old.id, oldRef: old.odoo_ref, machine: old.machine });
+          return;
+        }
+        const ext = cards.find((c) => /^P\d+-\d+$/.test(c.odoo_ref) && c.product === m.product);
+        if (ext) out.push({ ref: m.ref, kind: "extern", oldRef: ext.odoo_ref.replace(/-\d+$/, ""), machine: ext.machine });
+      });
+      return out;
+    };
     const out = { at: new Date().toISOString(), since: ORDERS_SINCE, total: sales.length, sichtbar: 0, fehlt: [], ohneBeleg: [], lieferungOffen: [], poError, nurDienstleistung: serviceOnly };
     sales.forEach((s) => {
       const name = String(s.name).trim();
@@ -679,7 +736,7 @@ export default function registerOdooSync(app, db, { isDate, nextPosition }) {
       const mine = mos.get(name) || [];
       const missing = mine.filter((m) => OPEN.has(m.state) && !refs.has(m.ref));
       const po = pos.get(name) || [];
-      if (missing.length) out.fehlt.push({ ...e, refs: missing.map((m) => m.ref), drafts: missing.filter((m) => m.state === "draft").map((m) => m.ref) });
+      if (missing.length) out.fehlt.push({ ...e, refs: missing.map((m) => m.ref), drafts: missing.filter((m) => m.state === "draft").map((m) => m.ref), hints: suggest(name, mine, missing) });
       else if (openBySource.get(name)) out.sichtbar++;
       else if (!mine.length && !po.length) out.ohneBeleg.push(e);
       else {
@@ -840,6 +897,29 @@ export default function registerOdooSync(app, db, { isDate, nextPosition }) {
           closing: [],
         };
       }
+      let relinked = [];
+      if (!dryRun && plan.created.length) {
+        // Ersatz-Fertigungsaufträge: Karte umhängen statt das Teil doppelt anzulegen (nicht lesbar = wie bisher anlegen)
+        try {
+          relinked = await findReplacements(plan.created, items);
+        } catch (err) {
+          console.error("Odoo-Abgleich: Ersatz-Aufträge nicht prüfbar", err.message);
+        }
+        if (relinked.length) {
+          db.exec("BEGIN");
+          try {
+            relinked.forEach((x) => relinkCard(x.from, x.item.odoo_ref, x.item.odoo_id));
+            db.exec("COMMIT");
+          } catch (err) {
+            db.exec("ROLLBACK");
+            throw err;
+          }
+          const moved = new Set(relinked.map((x) => x.item.odoo_ref));
+          plan.updated.push(...plan.created.filter((i) => moved.has(i.odoo_ref)));
+          plan.created = plan.created.filter((i) => !moved.has(i.odoo_ref));
+          plan.closing = plan.closing.filter((c) => !relinked.some((x) => x.from === c.ref));
+        }
+      }
       if (!dryRun) {
         // Nur Vorschläge, die die App gerade selbst berechnet hat, dürfen geschlossen werden
         const extClosing = extX ? extX.closing : [];
@@ -863,6 +943,7 @@ export default function registerOdooSync(app, db, { isDate, nextPosition }) {
         openCount: plan.openCount,
         created: [...plan.created.map((i) => ({ ref: i.odoo_ref, source: i.source, product: i.product, quantity: i.quantity, due: i.due })), ...extCreated()],
         updated: plan.updated.length,
+        relinked: relinked.map((x) => ({ from: x.from, ref: x.item.odoo_ref })),
         closing: [...plan.closing, ...(extX ? extX.closing : [])],
       };
     } catch (err) {
@@ -949,6 +1030,40 @@ export default function registerOdooSync(app, db, { isDate, nextPosition }) {
       );
     }
     res.json({ enabled, result: completeness(), error: getState("vollst_error") });
+  });
+
+  // Karte umhängen: In Odoo wurde ein Fertigungsauftrag storniert oder gelöscht und durch einen neuen für dasselbe Teil ersetzt.
+  // Die Karte (samt ihren Arbeitsgängen) bekommt die neue FA-Nummer; Platz in der Planung, AV-Stand und Stunden bleiben.
+  // Geprüft wird: Karte offen, alter FA in Odoo nicht mehr offen, neuer FA zum selben Kundenauftrag und Teil, noch nicht in der App.
+  app.post("/api/odoo/umhaengen", async (req, res) => {
+    if (!enabled) return res.status(409).json({ error: "Odoo ist nicht verbunden" });
+    const cardId = Number(req.body && req.body.cardId);
+    const ref = String((req.body && req.body.ref) || "").trim().toUpperCase();
+    if (!Number.isInteger(cardId) || !/^FA\d+$/.test(ref)) return res.status(400).json({ error: "Bitte Karte und neue FA-Nummer angeben" });
+    const card = db.prepare("SELECT id, odoo_ref, source, product, done FROM orders WHERE id = ?").get(cardId);
+    if (!card || card.done || !/^FA/.test(card.odoo_ref || "")) return res.status(404).json({ error: "Die Karte gibt es nicht (mehr) oder sie ist nicht mit einem Fertigungsauftrag verbunden" });
+    if (db.prepare("SELECT 1 FROM orders WHERE odoo_ref = ? OR parent_ref = ?").get(ref, ref)) return res.status(409).json({ error: `${ref} steht schon in der App` });
+    try {
+      const old = await odoo("mrp.production", "search_read", { domain: [["name", "=", card.odoo_ref], ["state", "!=", "cancel"]], fields: ["id"], limit: 1 });
+      if (old.length) return res.status(409).json({ error: `${card.odoo_ref} ist in Odoo noch offen, die Karte bleibt daran` });
+      const [neu] = await odoo("mrp.production", "search_read", { domain: [["name", "=", ref]], fields: ["id", "state", "origin", "product_id"], limit: 1 });
+      if (!neu || neu.state === "cancel") return res.status(404).json({ error: `${ref} gibt es in Odoo nicht oder er ist storniert` });
+      const product = Array.isArray(neu.product_id) ? String(neu.product_id[1]).slice(0, 200) : null;
+      if (String(neu.origin || "").trim() !== card.source || product !== card.product) return res.status(409).json({ error: `${ref} gehört zu einem anderen Auftrag oder Teil als die Karte (${card.odoo_ref})` });
+      const from = card.odoo_ref;
+      db.exec("BEGIN");
+      try {
+        relinkCard(from, ref, neu.id);
+        db.exec("COMMIT");
+      } catch (err) {
+        db.exec("ROLLBACK");
+        throw err;
+      }
+      await storeCompleteness().catch(() => {});
+      res.json({ enabled, from, ref, result: completeness(), error: getState("vollst_error") });
+    } catch (err) {
+      res.status(502).json({ error: err.message });
+    }
   });
 
   // Was bei den Stücklisten auffällt: Entwürfe (fehlen in der Planung), Aufträge ohne Stückliste oder Arbeitsgänge, Aufträge mit Musterwerten

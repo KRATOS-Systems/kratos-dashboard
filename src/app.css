@@ -1386,6 +1386,11 @@ a.btn { text-decoration: none; }
 .apl-warn { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; border: 1px solid var(--warn); background: var(--warn-soft); border-radius: 10px; padding: 9px 12px; font-size: 14px; line-height: 1.45; margin-bottom: 10px; }
 .apl-warn .btn { flex: none; }
 .apl-top { margin: 10px 0 0; max-width: 760px; }
+.apl-list { flex-basis: 100%; margin: 2px 0 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: 13.5px; }
+.apl-list li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 4px; }
+.apl-jump { padding: 0; border: 0; background: none; font: 600 13.5px var(--f-mono); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.apl-jump:hover { color: var(--warn); }
+.apl-odoo { margin-left: 8px; font-weight: 600; color: var(--ink); }
 .apl-empty { color: var(--muted); font-size: 14px; }
 .apl-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .apl-tbl th { text-align: left; font-weight: 600; color: var(--muted); padding: 5px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -1420,6 +1425,9 @@ a.btn { text-decoration: none; }
 .vollst .vo-extra { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
 .vollst .vo-extra > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .vollst .vo-extra input { flex: 1; min-width: 90px; padding: 3px 8px; font-size: 13.5px; }
+.vollst .vo-hint { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0 6px 86px; color: var(--muted); font-size: 13.5px; }
+.vollst .vo-hint b { color: var(--ink); font-weight: 600; }
+@media (max-width: 760px) { .vollst .vo-hint { padding-left: 0; flex-wrap: wrap; } }
 .vollst .vo-toggle { margin: 6px 0 0 13px; padding: 2px 4px; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; text-align: left; }
 .vollst .vo-toggle:hover { color: var(--ink); }
 @media (max-width: 760px) { .vollst .vo-row { grid-template-columns: 74px 1fr; } .vollst .vo-extra { grid-column: 1 / -1; justify-content: flex-start; } }

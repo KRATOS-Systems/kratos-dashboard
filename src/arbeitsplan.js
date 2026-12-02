@@ -64,13 +64,15 @@ export function useArbeitsplaene(productionIds) {
     }
     try {
       const plans = {};
+      let odooUrl = null;
       for (let i = 0; i < ids.length; i += CHUNK) {
         const r = await fetch(`/api/planung/arbeitsplaene?ids=${ids.slice(i, i + CHUNK).join(",")}`);
         const d = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(d.error || "Arbeitspläne nicht verfügbar");
         Object.assign(plans, d.plans);
+        odooUrl = d.odooUrl || odooUrl;
       }
-      setState({ plans, loaded: true, error: null });
+      setState({ plans, odooUrl, loaded: true, error: null });
     } catch (err) {
       setState((s) => ({ ...s, loaded: true, error: err.message }));
     }
