@@ -10,7 +10,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import assert from "node:assert/strict";
-import { materialOptionen, werkstoffAV001 } from "../server/avAktionen.js";
+import { materialOptionen, werkstoffAV001, eigeneStueckliste } from "../server/avAktionen.js";
 import { startklar } from "../src/avLib.js";
 
 const dir = mkdtempSync(path.join(tmpdir(), "ablauf-"));
@@ -143,6 +143,7 @@ try {
   assert.equal(a.material.vorschlag, "VK");
   assert.equal(a.material.lieferant, "SRS-Stahl");
   assert.equal(a.material.optionen[0].mengeFa, 296, "8 × 37 mm");
+  assert.equal(a.material.stueckliste, true, "Stückliste gehört zu diesem Teil");
   assert.equal((await api("gast", "POST", `/api/av/aktionen/${fa1340.id}/zeiten`)).status, 401);
   ok("AV-Aktionen: Zeiten (Kalkulation vs. Odoo), Material-Vorschlag VK 30 bei SRS, FA im Entwurf; ohne PIN kein Schreiben");
 
@@ -164,6 +165,18 @@ try {
   assert.equal(row("FA01340").hours, 5.8);
   assert.notEqual(row("FA01340").odoo_bom, "muster");
   ok("Zeiten übernehmen: Arbeitsgänge, Stückliste (je Stück), MUSTER weg, 5,8 h in der Planung");
+
+  // 7b. Bestätigen ohne Material wird auch vom Server abgewiesen (nicht nur im Browser)
+  r = await api("frank", "POST", `/api/av/aktionen/${fa1340.id}/bestaetigen`);
+  assert.equal(r.status, 400, JSON.stringify(r));
+  assert.match(r.error, /kein Material/);
+  assert.ok(!(await odooLog()).some((l) => l.call === "mrp.production.action_confirm(1340)"), "nichts bestätigt");
+  // Gemeinsame Stückliste (Vorlage eines anderen Teils) wird nie geändert
+  assert.equal(eigeneStueckliste({ product_tmpl_id: [72, "x"] }, { product_tmpl_id: [72, "y"] }), true);
+  assert.equal(eigeneStueckliste({ product_tmpl_id: [71, "x"] }, { product_tmpl_id: [72, "y"] }), false);
+  assert.equal(eigeneStueckliste(null, { product_tmpl_id: [72, "y"] }), false);
+  assert.equal(eigeneStueckliste({ product_tmpl_id: false }, { product_tmpl_id: false }), false);
+  ok("Sperren: Bestätigen ohne Material abgewiesen, gemeinsame Stückliste wird nicht angefasst");
 
   // 8. Material anlegen und eintragen (AV001), dann ist es da; zweiter Klick legt nichts doppelt an
   r = await api("frank", "POST", `/api/av/aktionen/${fa1340.id}/material`, { form: "VK" });
