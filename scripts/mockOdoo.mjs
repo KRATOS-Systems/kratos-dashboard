@@ -125,7 +125,7 @@ const T = {
     // offener Auftrag, der in keiner Odoo-Planungsaufgabe steht (nur mit MOCK_A01378=1, für POST /api/odoo/nachholen)
     // Arbeitspläne zum Umstellen der Maschine (nur mit MOCK_ARBEITSPLAN=1): 1310 noch nichts begonnen, 1311 Fräsen läuft, 1312 zwei Fräsen, 1313 Sammelplätze, 1314 wie 1310
     ...(process.env.MOCK_ARBEITSPLAN
-      ? [1310, 1311, 1312, 1313, 1314].map((id) => ({ id, name: `FA0${id}`, product_id: 2902, state: "confirmed", origin: `A0${id + 100}`, product_qty: 5, qty_producing: 0 }))
+      ? [1310, 1311, 1312, 1313, 1314, 1315].map((id) => ({ id, name: `FA0${id}`, product_id: 2902, state: "confirmed", origin: `A0${id + 100}`, product_qty: 5, qty_producing: 0 }))
       : []),
     // Vollständigkeit der Kundenaufträge (nur mit MOCK_ENTWURF=1), nach den echten Fällen vom 12.11.2026:
     //   Entwürfe zu bestätigten Kundenaufträgen (müssen in die AV, überfällig): FA01322 (A01422), FA01309 (A01385), FA01334 (A01444)
@@ -169,6 +169,11 @@ const T = {
           // 1313: Sammelplätze FRÄSEN und RÜSTEN
           { id: 7400, name: "Rüsten", sequence: 1, production_id: 1313, workcenter_id: 10, product_id: 2902, state: "ready", duration_expected: 60, duration: 0 },
           { id: 7401, name: "Fräsen", sequence: 2, production_id: 1313, workcenter_id: 1, product_id: 2902, state: "blocked", duration_expected: 300, duration: 0, qty_production: 5 },
+          // 1315: in Arbeitsgänge aufgeteilt (wie FA01354 am 02.12.2026): AG 1 noch auf den Platzhaltern, AG 2 schon auf der M1
+          { id: 7500, name: "Rüsten", sequence: 1, production_id: 1315, workcenter_id: 10, product_id: 2902, state: "blocked", duration_expected: 0, duration: 0 },
+          { id: 7501, name: "Fräsen", sequence: 2, production_id: 1315, workcenter_id: 1, product_id: 2902, state: "blocked", duration_expected: 0, duration: 0, qty_production: 5 },
+          { id: 7502, name: "Rüsten", sequence: 3, production_id: 1315, workcenter_id: 17, product_id: 2902, state: "blocked", duration_expected: 60, duration: 0 },
+          { id: 7503, name: "Fräsen", sequence: 4, production_id: 1315, workcenter_id: 15, product_id: 2902, state: "blocked", duration_expected: 660, duration: 0, qty_production: 5 },
         ]
       : []),
     { id: 5000, name: "Fräsen", production_id: 1100, workcenter_id: 1, product_id: 2901, state: "done", duration_expected: 60, duration: 300, qty_production: 10 },

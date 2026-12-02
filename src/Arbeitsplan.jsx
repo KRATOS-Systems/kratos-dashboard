@@ -15,9 +15,9 @@ const min = (m) => {
 };
 
 // Kurze Kette für die Zeile in der Liste: Programmierung → Rüsten → Fräsen M1 → QS, Farbe nach Stand
-export function ArbeitsplanKette({ steps, cardMachineId }) {
+export function ArbeitsplanKette({ steps, cardMachineId, keep }) {
   if (!steps || !steps.length) return null;
-  const dev = deviation(steps, cardMachineId);
+  const dev = deviation(steps, cardMachineId, keep);
   const offIds = new Set(dev ? dev.steps.map((s) => s.id) : []);
   return (
     <span className="apk" aria-label="Arbeitsplan in Odoo">
@@ -34,11 +34,11 @@ export function ArbeitsplanKette({ steps, cardMachineId }) {
   );
 }
 
-export function ArbeitsplanPanel({ order, steps, loaded, error, onFixed }) {
+export function ArbeitsplanPanel({ order, steps, keep, loaded, error, onFixed }) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   if (!order.odoo_id) return null;
-  const dev = deviation(steps, order.machine);
+  const dev = deviation(steps, order.machine, keep);
   async function fix() {
     setBusy(true);
     try {
@@ -56,7 +56,8 @@ export function ArbeitsplanPanel({ order, steps, loaded, error, onFixed }) {
       {dev && (
         <div className="apl-warn" role="status">
           <span>
-            Die Karte steht auf <b>{machineName(order.machine)}</b>, in Odoo hängt {dev.steps.map((s) => `${s.step} (${s.machine})`).join(" und ")} noch an <b>{machineName(dev.fromId)}</b>. Gestempelt wird auf den Arbeitsgang in Odoo.
+            Die Karte steht auf <b>{machineName(order.machine)}</b>, in Odoo hängt {dev.steps.map((s) => `${s.step} (${s.machine})`).join(" und ")}{" "}
+            {dev.placeholder ? <>noch an <b>keiner Maschine</b> (Platzhalter aus der Musterstückliste)</> : <>noch an <b>{machineName(dev.fromId)}</b></>}. Gestempelt wird auf den Arbeitsgang in Odoo.
             {!dev.canFix && " Er hat schon begonnen, deshalb lässt er sich nicht mehr umstellen."}
           </span>
           {dev.canFix && (

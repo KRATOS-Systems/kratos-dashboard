@@ -490,6 +490,14 @@ app.post("/api/orders", (req, res) => {
 // `rows` sind die Aufträge vor der Änderung. Je Fertigungsauftrag ein Ergebnis { id, ref, status, text }; die App zeigt Hinweise, wenn etwas nicht umgestellt wurde.
 // Express 4 fängt Fehler in async-Handlern nicht von selbst ab: sonst würde ein Fehler den Server beenden
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+// Maschinen der übrigen offenen Karten desselben Fertigungsauftrags (Arbeitsgänge): deren Fräsen in Odoo gehört nicht zu dieser Karte
+function otherCardMachines(odooId, exceptId) {
+  return db
+    .prepare("SELECT DISTINCT machine FROM orders WHERE odoo_id = ? AND id != ? AND done = 0")
+    .all(odooId, exceptId)
+    .map((x) => x.machine)
+    .filter((m) => MACHINES.includes(m));
+}
 async function odooMachineMoves(rows, to) {
   const hook = app.locals.odooMaschine;
   if (!hook || !MACHINES.includes(to)) return [];
@@ -500,7 +508,7 @@ async function odooMachineMoves(rows, to) {
     if (r.machine !== "" && !MACHINES.includes(r.machine)) continue; // aus QS oder Extern zurück: kein Maschinenwechsel
     seen.add(r.odoo_id);
     const meta = db.prepare("SELECT part_label, is_split, parent_ref FROM orders WHERE id = ?").get(r.id) || {};
-    const res = await hook(r.odoo_id, r.machine, to, { ganz: !meta.part_label && !meta.is_split && !meta.parent_ref });
+    const res = await hook(r.odoo_id, r.machine, to, { ganz: !meta.part_label && !meta.is_split && !meta.parent_ref, keep: otherCardMachines(r.odoo_id, r.id) });
     if (res && res.status !== "nichts") out.push({ id: r.id, ref: r.odoo_ref, ...res });
   }
   return out;
@@ -845,7 +853,7 @@ app.post("/api/planung/odoo-maschine", wrap(async (req, res) => {
   if (!row || !row.odoo_id) return res.status(404).json({ error: "Der Auftrag hat keine Verbindung zu einem Odoo-Fertigungsauftrag" });
   if (!MACHINES.includes(row.machine)) return res.status(400).json({ error: "Der Auftrag steht in der Planung auf keiner Maschine" });
   if (!app.locals.odooMaschine) return res.status(503).json({ error: "Odoo ist nicht angebunden" });
-  const result = await app.locals.odooMaschine(row.odoo_id, MACHINES.includes(from) ? from : "", row.machine);
+  const result = await app.locals.odooMaschine(row.odoo_id, MACHINES.includes(from) ? from : "", row.machine, { keep: otherCardMachines(row.odoo_id, row.id) });
   res.json({ id: row.id, ref: row.odoo_ref, ...result });
 }));
 
