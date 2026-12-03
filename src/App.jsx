@@ -8,7 +8,9 @@ import Kiosk from "./Kiosk.jsx";
 import LaufzeitHost from "./Laufzeit.jsx";
 import { useOffline } from "./offline.js";
 import { FeedbackDialog, useFeedbackCount } from "./Feedback.jsx";
-import { MiniProvider } from "./MiniWindow.jsx";
+import { MiniProvider, BDE_CHANGED } from "./MiniWindow.jsx";
+import { AV_SEEN } from "./Teile.jsx";
+import { pollEvery } from "./poll.js";
 import { Palette, Alerts, alertsList } from "./Overlays.jsx";
 import { BrandMark, WordMark, Ico, SparkIcon, SvgDefs, ToastProvider } from "./ui.jsx";
 import Assist from "./Assist.jsx";
@@ -38,6 +40,27 @@ const lsSet = (k, v) => {
     /* ohne Speicher gilt die Standardansicht */
   }
 };
+// Neue AV-Punkte des angemeldeten Mitarbeiters (zugewiesen oder Termin geändert, noch nicht gesehen): Zahl an "Mein Arbeitsplatz"
+function useAvNeu(page) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const load = () =>
+      fetch("/api/bde/av/neu")
+        .then((r) => (r.ok ? r.json() : { neu: 0 }))
+        .then((d) => setN(d.neu || 0))
+        .catch(() => {});
+    load();
+    window.addEventListener(AV_SEEN, load);
+    window.addEventListener(BDE_CHANGED, load);
+    const stop = pollEvery(load, 60 * 1000);
+    return () => {
+      window.removeEventListener(AV_SEEN, load);
+      window.removeEventListener(BDE_CHANGED, load);
+      stop();
+    };
+  }, [page]);
+  return n;
+}
 const PLAN_PAGES = ["planung", "av", "steuerung"];
 // "#team/vollbild" = Team-Tafel ohne Seitenleiste (Tablet an der Maschine), "#kiosk" = Terminal für Kommen und Gehen
 const readHash = () => window.location.hash.replace(/^#/, "");
@@ -215,6 +238,7 @@ export default function App() {
   const offline = useOffline();
   const [showFeedback, setShowFeedback] = useState(false);
   const [fbNew, reloadFbNew] = useFeedbackCount();
+  const avNeu = useAvNeu(page);
   useEffect(() => {
     const onKey = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -293,6 +317,14 @@ export default function App() {
                 {(() => {
                   const nNew = p.id === "av" ? newCount.av : p.id === "planung" ? newCount.plan : 0;
                   const urgent = p.id === "av" ? avCount : 0;
+                  if (p.id === "platz" && avNeu > 0)
+                    return (
+                      <span className="badges">
+                        <span className="badge" title={`${avNeu} ${avNeu === 1 ? "Aufgabe" : "Aufgaben"} aus der Arbeitsvorbereitung neu für dich`}>
+                          {avNeu}
+                        </span>
+                      </span>
+                    );
                   if (!nNew && !urgent) return null;
                   return (
                     <span className="badges">

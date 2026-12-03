@@ -1082,6 +1082,21 @@ a.btn { text-decoration: none; }
 .part-av { font-size: 13.5px; }
 .part-av.ok { color: var(--ok); }
 .part-av.open { color: var(--warn); }
+/* Arbeitsvorbereitung am Arbeitsplatz: je Punkt eine Zeile mit eigenem Termin, Neu-Markierung und Erledigt */
+.avp { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.avp-i { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; padding: 3px 0; border-top: 1px dashed var(--line); }
+.avp-i:first-child { border-top: 0; }
+.avp-i.neu { background: color-mix(in srgb, var(--brand) 8%, transparent); border-radius: 6px; padding: 3px 6px; margin: 0 -6px; border-top-color: transparent; }
+.avp-neu { background: var(--brand); color: #fff; border-radius: 999px; padding: 0 8px; font: 600 12px/18px var(--f-body); }
+.avp-neu.head { font-size: 13px; line-height: 20px; }
+.avp-st { color: var(--warn); font-size: 13px; }
+.avp-due { color: var(--muted); font-size: 13.5px; }
+.avp-due.warn { color: var(--warn); font-weight: 600; }
+.avp-due.bad { color: var(--bad); font-weight: 600; }
+.avp-by { color: var(--muted); font-size: 13px; }
+.avp-ok { margin-left: auto; }
+.avp-seen { color: var(--muted); font-size: 12.5px; white-space: nowrap; align-self: center; }
+.avp-seen.ok { color: var(--ok); }
 .part-act { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .part-act .btn.sm { min-height: 40px; padding: 6px 12px; }
 .part-more { color: var(--muted); font-size: 13.5px; margin-top: 6px; }
