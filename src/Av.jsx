@@ -155,6 +155,11 @@ function AvPanel({ avStdOf = () => null, r, checks, orders, onSet, onBulk, peopl
                         </option>
                       ))}
                     </select>
+                    {st.assignee && st.hint && (
+                      <small className={`avp-seen${st.seen_at ? " ok" : ""}`} title={st.seen_at ? `${st.assignee} hat es unter „Mein Arbeitsplatz“ gesehen` : `${st.assignee} hat es noch nicht gesehen (steht unter „Mein Arbeitsplatz“)`}>
+                        {st.seen_at ? "gesehen" : "noch nicht gesehen"}
+                      </small>
+                    )}
                     <input type="text" maxLength={500} placeholder={item.hint} value={st.note} onChange={(ev) => onSet(o.id, item.id, { note: ev.target.value })} />
                     {ids.length > 1 && (
                       <button type="button" className="btn sm" title="Status und Termin dieses Punkts für alle Positionen des Auftrags übernehmen" onClick={() => onBulk(ids, item.id, { status: st.status, due: st.due, assignee: st.assignee || null })}>

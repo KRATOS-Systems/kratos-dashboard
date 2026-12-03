@@ -4,13 +4,14 @@
 // - Teile: Positionen, bei denen er für Programmierung, Rüsten oder Fräsen zuständig ist (eingeplant auf einer Maschine, Reihenfolge
 //   des Zeitstrahls) und, wenn er für die QS zuständig ist, die Positionen in der QS. Ohne Maschine nur bei ausdrücklicher Zuweisung.
 // - Arbeitsvorbereitung: offene AV-Punkte, für die er zuständig ist (Zuständiger am Punkt, sonst die Rolle Arbeitsvorbereitung),
-//   auch für noch nicht eingeplante Positionen.
+//   auch für noch nicht eingeplante Positionen. Je Punkt mit eigenem Termin, wer ihn zugewiesen hat und ob er neu ist
+//   (neu zugewiesen oder Termin geändert, noch nicht gesehen). Neue stehen oben. "Erledigt" setzt den Punkt auf bereit.
 // - Planung: wer die Rolle Produktionsplanung hat, sieht die Zahl der noch nicht eingeplanten Positionen.
 // - Zur Info: Arbeit anderer, die in den Einstellungen der Planung jemandem zur Information zugeordnet ist
 //   (z. B. "Arbeitsvorbereitung von Nino zur Info an Frank" während der Einarbeitung); nur ansehen, keine Knöpfe.
 
 import { ACTIVITIES, responsible, avResponsible, staffName, sharedMachine } from "../src/staffLib.js";
-import { avKey, avSummary } from "../src/avLib.js";
+import { avKey, avSummary, AV_ITEMS } from "../src/avLib.js";
 import { labelOf, m2o } from "./bde.js";
 
 const MACHINES = [
@@ -57,7 +58,12 @@ export default function registerBdeParts(app, db, ctx, staff) {
          FROM orders WHERE done = 0`
       )
       .all();
-    const checks = new Map(db.prepare("SELECT order_id, item, status, due, note, assignee FROM av_checks").all().map((c) => [avKey(c.order_id, c.item), c]));
+    const checks = new Map(
+      db
+        .prepare("SELECT order_id, item, status, due, note, assignee, assigned_by, assigned_at, seen_at, hint FROM av_checks")
+        .all()
+        .map((c) => [avKey(c.order_id, c.item), c])
+    );
     return { orders, checks, defaults: staff.defaults(), overrides: staff.overrides() };
   }
 
@@ -87,13 +93,34 @@ export default function registerBdeParts(app, db, ctx, staff) {
     (a.position ?? 0) - (b.position ?? 0) ||
     String(a.due_date || "9999").localeCompare(String(b.due_date || "9999"));
 
+  // Neu für "name": ausdrücklich zugewiesen (oder Termin geändert) und noch nicht gesehen
+  const isNew = (s, name) => s.assignee === name && !!s.hint && !s.seen_at;
+
   function avList(data, name) {
+    const firstDue = (x) => x.items.map((i) => i.due).filter(Boolean).sort()[0] || "9999";
     return data.orders
       .filter((o) => o.machine !== "extern" && o.machine !== "extern_fert" && o.machine !== "qs" && o.machine !== "versand")
       .sort(queueOrder)
       .map((o) => ({ o, ...avFor(o, data, name) }))
       .filter((x) => x.mine.length)
-      .map(({ o, mine, sum }) => ({ ...base(o), open: mine.map((s) => s.label), readyBy: sum.readyDate || null, planned: MACHINE_IDS.includes(o.machine) }));
+      .map(({ o, mine, sum }) => ({
+        ...base(o),
+        open: mine.map((s) => s.label),
+        items: mine.map((s) => ({
+          id: s.id,
+          label: s.label,
+          status: s.status,
+          due: s.due || null,
+          by: s.assignee === name && s.assigned_by && s.assigned_by !== name ? s.assigned_by : null,
+          neu: isNew(s, name),
+          hint: isNew(s, name) ? s.hint : null,
+        })),
+        readyBy: sum.readyDate || null,
+        planned: MACHINE_IDS.includes(o.machine),
+      }))
+      .map((x, i) => ({ x, i, neu: x.items.some((it) => it.neu) ? 0 : 1, due: firstDue(x) }))
+      .sort((a, b) => a.neu - b.neu || a.due.localeCompare(b.due) || a.i - b.i)
+      .map(({ x }) => x);
   }
 
   // Teile mit Tätigkeiten von "name": eingeplant auf einer Maschine (Reihenfolge des Zeitstrahls) oder in der QS;
@@ -162,10 +189,46 @@ export default function registerBdeParts(app, db, ctx, staff) {
         info.push({ source: rule.source, scope: rule.scope, total: list.length, items: list.slice(0, 12) });
       }
 
-      res.json({ name, items: items.slice(0, LIMIT), more: Math.max(0, items.length - LIMIT), av: av.slice(0, AV_LIMIT), avTotal: av.length, planning, info, odooUrl: ctx.odoo.url || null });
+      const avNeu = av.reduce((n, x) => n + x.items.filter((i) => i.neu).length, 0);
+      res.json({ name, own: target === s.e, items: items.slice(0, LIMIT), more: Math.max(0, items.length - LIMIT), av: av.slice(0, AV_LIMIT), avTotal: av.length, avNeu, planning, info, odooUrl: ctx.odoo.url || null });
     } catch (err) {
       ctx.fail(res, err);
     }
+  });
+
+  // Zahl der neuen AV-Punkte des Angemeldeten (für die Zahl an "Mein Arbeitsplatz"); ohne Anmeldung 0
+  app.get("/api/bde/av/neu", (req, res) => {
+    const s = ctx.readSession(req);
+    const name = s ? staffName(s.e) : null;
+    if (!name) return res.json({ neu: 0 });
+    res.json({ neu: avList(load(), name).reduce((n, x) => n + x.items.filter((i) => i.neu).length, 0) });
+  });
+
+  // Gesehen: die neuen Punkte des Angemeldeten gelten nicht mehr als neu
+  app.post("/api/bde/av/gesehen", (req, res) => {
+    const s = ctx.readSession(req);
+    const name = s ? staffName(s.e) : null;
+    if (!name) return res.status(401).json({ error: "Bitte anmelden" });
+    const r = db.prepare("UPDATE av_checks SET seen_at = datetime('now') WHERE assignee = ? AND hint IS NOT NULL AND seen_at IS NULL").run(name);
+    res.json({ ok: true, n: Number(r.changes) });
+  });
+
+  // Erledigt: der Zuständige (oder die Leitung) setzt seinen AV-Punkt auf bereit
+  app.post("/api/bde/av/erledigt", (req, res) => {
+    const s = ctx.readSession(req);
+    const name = s ? staffName(s.e) : null;
+    if (!name) return res.status(401).json({ error: "Bitte anmelden" });
+    const b = req.body || {};
+    if (!Number.isInteger(b.orderId) || !AV_ITEMS.some((it) => it.id === b.item)) return res.status(400).json({ error: "invalid payload" });
+    const data = load();
+    const o = data.orders.find((x) => x.id === b.orderId);
+    if (!o) return res.status(404).json({ error: "Position nicht gefunden oder schon abgeschlossen" });
+    const cur = data.checks.get(avKey(o.id, b.item)) || null;
+    const who = avResponsible(o, b.item, cur && cur.assignee, data.defaults, data.overrides);
+    if (who !== name && !s.leitung) return res.status(403).json({ error: `Zuständig ist ${who || "niemand"}` });
+    const saved = app.locals.saveAv(o.id, b.item, { status: "bereit" }, name);
+    db.prepare("UPDATE av_checks SET seen_at = COALESCE(seen_at, datetime('now')) WHERE order_id = ? AND item = ?").run(o.id, b.item);
+    res.json({ ok: true, check: saved });
   });
 }
 

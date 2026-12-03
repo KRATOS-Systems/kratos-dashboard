@@ -425,7 +425,7 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
     ]).then(([o, r, s, a, st]) => {
       if (st && st.defaults) setStaff({ defaults: st.defaults, overrides: new Map(st.orders.map((x) => [`${x.order_id}|${x.activity}`, x.name])), info: st.info || [] });
       setOrders(o.orders);
-      setChecks(new Map(a.checks.map((c) => [avKey(c.order_id, c.item), { status: c.status, due: c.due, note: c.note, assignee: c.assignee || null }])));
+      setChecks(new Map(a.checks.map((c) => [avKey(c.order_id, c.item), { status: c.status, due: c.due, note: c.note, assignee: c.assignee || null, hint: c.hint || null, seen_at: c.seen_at || null }])));
       setRates(r.rates);
       setTightDays(s.tight_days);
       if (typeof s.av_lead_days === "number") setAvLead(s.av_lead_days);
@@ -855,12 +855,14 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
     patchOrder(o.id, { ...patch, progress_date: today });
   }
 
+  // Neu zugewiesen: gilt beim Zuständigen als ungesehen (wie auf dem Server)
+  const seenReset = (cur, patch) => (patch.assignee !== undefined && (patch.assignee || null) !== (cur.assignee || null) ? { hint: patch.assignee ? "neu" : null, seen_at: null } : {});
   // Arbeitsvorbereitung: Punkt einer Position ändern (sofort sichtbar, dann speichern)
   function setAv(id, item, patch) {
     setChecks((prev) => {
       const next = new Map(prev);
       const cur = prev.get(avKey(id, item)) || { status: item === "pruefplan" || item === "empb" ? "entfaellt" : "offen", due: null, note: "", assignee: null };
-      next.set(avKey(id, item), { ...cur, ...patch });
+      next.set(avKey(id, item), { ...cur, ...patch, ...seenReset(cur, patch) });
       return next;
     });
     send("/api/av", "PUT", { order_id: id, item, ...patch });
@@ -878,7 +880,7 @@ export default function Planning({ section = "planung", today, shift, weekCap, o
       const next = new Map(prev);
       ids.forEach((id) => {
         const cur = prev.get(avKey(id, item)) || { status: item === "pruefplan" || item === "empb" ? "entfaellt" : "offen", due: null, note: "", assignee: null };
-        next.set(avKey(id, item), { ...cur, ...patch });
+        next.set(avKey(id, item), { ...cur, ...patch, ...seenReset(cur, patch) });
       });
       return next;
     });

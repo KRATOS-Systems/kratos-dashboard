@@ -199,6 +199,53 @@ try {
   assert.equal((await api("frank", "POST", `/api/av/aktionen/${fa1340.id}/bestaetigen`)).status, 400, "schon bestätigt");
   ok("Fertigungsauftrag bestätigen (action_confirm), zweites Mal abgewiesen");
 
+  // 10b. AV-Punkt zuweisen: erscheint beim Zuständigen unter „Mein Arbeitsplatz“ als neu, mit Termin und wer ihn vergeben hat
+  const ziel = orders.find((o) => !["extern", "extern_fert", "qs", "versand"].includes(o.machine) && o.id !== fa1340.id);
+  assert.ok(ziel, "Position für die Zuweisung");
+  assert.equal((await api("gast", "GET", "/api/bde/av/neu")).neu, 0, "ohne Anmeldung keine Zahl");
+  assert.equal((await api("gast", "POST", "/api/bde/av/gesehen")).status, 401);
+  assert.equal((await api("frank", "PUT", "/api/av", { order_id: ziel.id, item: "programm", assignee: "Aurel", due: "2026-12-01" })).status, 200);
+  assert.equal((await api("aurel", "POST", "/api/bde/login", { id: 2, pin: "2222" })).status, 200);
+  assert.equal((await api("aurel", "GET", "/api/bde/av/neu")).neu, 1);
+  let tl = await api("aurel", "GET", "/api/bde/teile");
+  assert.equal(tl.own, true);
+  assert.equal(tl.avNeu, 1);
+  assert.equal(tl.av[0].orderId, ziel.id, "neue Punkte stehen oben");
+  const pg = tl.av[0].items.find((x) => x.id === "programm");
+  assert.deepEqual({ neu: pg.neu, hint: pg.hint, by: pg.by, due: pg.due }, { neu: true, hint: "neu", by: "Frank", due: "2026-12-01" });
+  let zc = (await api("x", "GET", "/api/av")).checks.find((c) => c.order_id === ziel.id && c.item === "programm");
+  assert.equal(zc.hint, "neu");
+  assert.equal(zc.seen_at, null, "in der AV: noch nicht gesehen");
+  assert.equal((await api("aurel", "POST", "/api/bde/av/gesehen")).n, 1);
+  assert.equal((await api("aurel", "GET", "/api/bde/av/neu")).neu, 0);
+  zc = (await api("x", "GET", "/api/av")).checks.find((c) => c.order_id === ziel.id && c.item === "programm");
+  assert.ok(zc.seen_at, "in der AV: gesehen");
+  ok("AV-Punkt zugewiesen: beim Zuständigen neu (Zahl, oben, Termin, von Frank), nach dem Ansehen gesehen, auch in der AV");
+
+  await api("frank", "PUT", "/api/av", { order_id: ziel.id, item: "programm", due: "2026-12-20" });
+  tl = await api("aurel", "GET", "/api/bde/teile");
+  assert.equal(tl.av.find((x) => x.orderId === ziel.id).items.find((x) => x.id === "programm").hint, "termin");
+  await api("aurel", "POST", "/api/bde/av/gesehen");
+  await api("aurel", "PUT", "/api/av", { order_id: ziel.id, item: "werkzeuge", assignee: "Aurel" });
+  assert.equal((await api("aurel", "GET", "/api/bde/av/neu")).neu, 0, "sich selbst zugewiesen ist nicht neu");
+  await api("frank", "PUT", "/api/av", { order_id: ziel.id, item: "werkzeuge", assignee: null });
+  zc = (await api("x", "GET", "/api/av")).checks.find((c) => c.order_id === ziel.id && c.item === "werkzeuge");
+  assert.equal(zc.hint, null, "Zuweisung entfernt");
+  ok("Termin geändert: wieder neu („Termin geändert“); sich selbst zuweisen ist nicht neu; Zuweisung entfernen räumt auf");
+
+  assert.equal((await api("nino", "POST", "/api/bde/login", { id: 11, pin: "4444" })).status, 200);
+  r = await api("nino", "POST", "/api/bde/av/erledigt", { orderId: ziel.id, item: "programm" });
+  assert.equal(r.status, 403, "nicht zuständig");
+  assert.match(r.error, /Aurel/);
+  assert.equal((await api("aurel", "POST", "/api/bde/av/erledigt", { orderId: ziel.id, item: "nix" })).status, 400);
+  r = await api("aurel", "POST", "/api/bde/av/erledigt", { orderId: ziel.id, item: "programm" });
+  assert.equal(r.status, 200, JSON.stringify(r));
+  zc = (await api("x", "GET", "/api/av")).checks.find((c) => c.order_id === ziel.id && c.item === "programm");
+  assert.equal(zc.status, "bereit");
+  tl = await api("aurel", "GET", "/api/bde/teile");
+  assert.ok(!(tl.av.find((x) => x.orderId === ziel.id)?.items || []).some((x) => x.id === "programm"), "erledigt: nicht mehr in der Liste");
+  ok("Erledigt am Arbeitsplatz: nur der Zuständige, Punkt steht danach in der AV auf bereit");
+
   // 10. Maschinenabgleich: zwei Fräsen auf „Fräsen (Maschine offen)“ werden zusammen umgestellt
   const f1341 = row("FA01341");
   assert.ok(f1341, "FA01341 in der App");

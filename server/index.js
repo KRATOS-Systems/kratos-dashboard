@@ -151,6 +151,10 @@ db.exec(`
   );
 `);
 if (!db.prepare("PRAGMA table_info(av_checks)").all().some((c) => c.name === "assignee")) db.exec("ALTER TABLE av_checks ADD COLUMN assignee TEXT");
+// Zuweisung an eine Person: wer, wann, ob sie es gesehen hat und was neu ist ("neu" = zugewiesen, "termin" = Termin geändert)
+for (const col of ["assigned_by", "assigned_at", "seen_at", "hint"]) {
+  if (!db.prepare("PRAGMA table_info(av_checks)").all().some((c) => c.name === col)) db.exec(`ALTER TABLE av_checks ADD COLUMN ${col} TEXT`);
+}
 const AV_ITEMS = ["material", "programm", "werkzeuge", "spannmittel", "pruefplan", "empb"];
 const AV_STATUS = ["offen", "in_arbeit", "bereit", "entfaellt"];
 const AV_DEFAULT = { material: "offen", programm: "offen", werkzeuge: "offen", spannmittel: "offen", pruefplan: "entfaellt", empb: "entfaellt" };
@@ -1101,10 +1105,12 @@ app.post("/api/orders/split-many", (req, res) => {
 
 // Arbeitsvorbereitung lesen und ändern
 app.get("/api/av", (req, res) => {
-  res.json({ checks: db.prepare("SELECT order_id, item, status, due, note, assignee, auto FROM av_checks").all() });
+  res.json({ checks: db.prepare("SELECT order_id, item, status, due, note, assignee, auto, hint, seen_at FROM av_checks").all() });
 });
 
-function saveAv(orderId, item, patch) {
+// by: wer ändert (angemeldeter Mitarbeiter oder null). Bekommt jemand einen Punkt neu zugewiesen oder ändert sich der Termin
+// eines zugewiesenen Punkts, erscheint er bei ihm unter "Mein Arbeitsplatz" als neu, bis er ihn gesehen hat.
+function saveAv(orderId, item, patch, by = null) {
   const cur = db.prepare("SELECT status, due, note, assignee FROM av_checks WHERE order_id = ? AND item = ?").get(orderId, item) || {
     status: AV_DEFAULT[item],
     due: null,
@@ -1122,8 +1128,18 @@ function saveAv(orderId, item, patch) {
     `INSERT INTO av_checks (order_id, item, status, due, note, assignee, updated_at, auto) VALUES (?, ?, ?, ?, ?, ?, datetime('now'), 0)
      ON CONFLICT (order_id, item) DO UPDATE SET status = excluded.status, due = excluded.due, note = excluded.note, assignee = excluded.assignee, updated_at = excluded.updated_at, auto = 0`
   ).run(orderId, item, next.status, next.due, next.note, next.assignee);
+  const reassigned = patch.assignee !== undefined && next.assignee !== cur.assignee;
+  const redated = !reassigned && patch.due !== undefined && next.due !== cur.due && !!next.assignee && by !== next.assignee;
+  if (reassigned || redated) {
+    const now = new Date().toISOString().slice(0, 19).replace("T", " ");
+    const fields = !next.assignee
+      ? [null, null, null, null]
+      : [by, now, by === next.assignee ? now : null, reassigned ? "neu" : "termin"]; // sich selbst zugewiesen: nichts Neues
+    db.prepare("UPDATE av_checks SET assigned_by = ?, assigned_at = ?, seen_at = ?, hint = ? WHERE order_id = ? AND item = ?").run(...fields, orderId, item);
+  }
   return { order_id: orderId, item, ...next };
 }
+app.locals.saveAv = saveAv;
 
 const avPatchValid = (b) =>
   AV_ITEMS.includes(b.item) &&
@@ -1136,7 +1152,7 @@ app.put("/api/av", (req, res) => {
   const b = req.body || {};
   if (!Number.isInteger(b.order_id) || !avPatchValid(b)) return res.status(400).json({ error: "invalid payload" });
   if (!db.prepare("SELECT 1 FROM orders WHERE id = ?").get(b.order_id)) return res.status(404).json({ error: "not found" });
-  res.json(saveAv(b.order_id, b.item, b));
+  res.json(saveAv(b.order_id, b.item, b, actor(req)));
 });
 
 // Ein Punkt für mehrere Positionen auf einmal (zum Beispiel für einen ganzen Auftrag)
@@ -1145,10 +1161,11 @@ app.post("/api/av/bulk", (req, res) => {
   if (!Array.isArray(b.order_ids) || b.order_ids.length === 0 || b.order_ids.length > 500 || !b.order_ids.every(Number.isInteger) || !avPatchValid(b)) {
     return res.status(400).json({ error: "invalid payload" });
   }
+  const by = actor(req);
   db.exec("BEGIN");
   try {
     b.order_ids.forEach((id) => {
-      if (db.prepare("SELECT 1 FROM orders WHERE id = ?").get(id)) saveAv(id, b.item, b);
+      if (db.prepare("SELECT 1 FROM orders WHERE id = ?").get(id)) saveAv(id, b.item, b, by);
     });
     db.exec("COMMIT");
   } catch (err) {

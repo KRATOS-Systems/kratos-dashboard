@@ -1,5 +1,5 @@
-import React, { Suspense, lazy, useCallback, useEffect, useState } from "react";
-import { Ico, Thumb, partImg } from "./ui.jsx";
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
+import { Ico, Thumb, partImg, useToast } from "./ui.jsx";
 import { odooLink, splitProduct } from "./bdeLib.js";
 import { daysBetween, fmtShort } from "./lib.js";
 import { pollEvery } from "./poll.js";
@@ -7,6 +7,10 @@ import { pollEvery } from "./poll.js";
 // Meine nächsten Teile: was als Nächstes zu tun ist, aus Planung, Arbeitsvorbereitung und Odoo.
 // Je Teil: Bild, Auftrag, Artikel, meine offenen Tätigkeiten, Liefertermin, ob die Arbeitsvorbereitung bereit ist, Zeichnung.
 // Darunter (falls zuständig) die offene Arbeitsvorbereitung und für die Planung die Zahl der nicht eingeplanten Positionen.
+// Arbeitsvorbereitung je Punkt: eigener Termin (rot überfällig, gelb heute), "Neu" bzw. "Termin geändert", wer ihn zugewiesen hat
+// und "Erledigt" (setzt den Punkt auf bereit). Neue Punkte gelten nach kurzem Ansehen als gesehen (Zahl an "Mein Arbeitsplatz").
+export const AV_SEEN = "av-gesehen"; // Ereignis: Zahl der neuen AV-Punkte neu laden
+const WD = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 
 const DrawingDialog = lazy(() =>
   import("./PartDocs.jsx").then((m) => ({
@@ -31,10 +35,24 @@ function dueText(due, today) {
   return { cls: d < 0 ? "bad" : d <= 3 ? "warn" : "", text: d < 0 ? `Liefertermin ${date} überschritten` : d === 0 ? "Liefertermin heute" : `Liefertermin ${date}` };
 }
 
+// Termin eines AV-Punkts: "seit 2 Tagen fällig" (rot), "heute" (gelb), "bis morgen", "bis Fr 05.12."
+function avDue(due, today) {
+  if (!due) return { cls: "", text: "ohne Termin" };
+  const d = daysBetween(today, due);
+  if (d < 0) return { cls: "bad", text: d === -1 ? "seit gestern fällig" : `seit ${-d} Tagen fällig` };
+  if (d === 0) return { cls: "warn", text: "heute fällig" };
+  if (d === 1) return { cls: "", text: "bis morgen" };
+  const dt = new Date(`${due}T12:00:00Z`);
+  return { cls: "", text: `bis ${WD[dt.getUTCDay()]} ${fmtShort(due)}` };
+}
+
 export default function Teile({ viewId, today, canStart, onStart, goTo }) {
+  const toast = useToast();
   const [data, setData] = useState(null);
   const [drawing, setDrawing] = useState(null);
   const [openInfo, setOpenInfo] = useState(null);
+  const [busy, setBusy] = useState(null);
+  const seenSent = useRef(false);
   const load = useCallback(() => {
     fetch(`/api/bde/teile${viewId ? `?id=${viewId}` : ""}`)
       .then((r) => (r.ok ? r.json() : null))
@@ -45,7 +63,62 @@ export default function Teile({ viewId, today, canStart, onStart, goTo }) {
     load();
     return pollEvery(load, 60 * 1000);
   }, [load]);
+  // Eigene neue Punkte gelten als gesehen, wenn die Seite ein paar Sekunden sichtbar war (die Markierung bleibt bis zum nächsten Laden)
+  const neu = data && data.own ? data.avNeu || 0 : 0;
+  useEffect(() => {
+    if (!neu) {
+      seenSent.current = false;
+      return undefined;
+    }
+    if (seenSent.current) return undefined;
+    const t = setTimeout(() => {
+      if (document.visibilityState !== "visible") return;
+      seenSent.current = true;
+      fetch("/api/bde/av/gesehen", { method: "POST" })
+        .then(() => window.dispatchEvent(new Event(AV_SEEN)))
+        .catch(() => {});
+    }, 4000);
+    return () => clearTimeout(t);
+  }, [neu]);
   if (!data || !data.name) return null;
+
+  const erledigt = async (it, x) => {
+    setBusy(`${it.orderId}|${x.id}`);
+    try {
+      const r = await fetch("/api/bde/av/erledigt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId: it.orderId, item: x.id }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "Konnte nicht gespeichert werden");
+      toast(`${x.label} für ${it.fa} ist bereit`);
+      window.dispatchEvent(new Event(AV_SEEN));
+      load();
+    } catch (e) {
+      toast(e.message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const avLines = (it, infoFrom) => (
+    <ul className="avp">
+      {(it.items || []).map((x) => {
+        const d = avDue(x.due, today);
+        return (
+          <li key={x.id} className={`avp-i${x.neu && !infoFrom ? " neu" : ""}`}>
+            {x.neu && !infoFrom && <span className="avp-neu">{x.hint === "termin" ? "Termin geändert" : "Neu"}</span>}
+            <b>{x.label}</b>
+            {x.status === "in_arbeit" && <span className="avp-st">in Arbeit</span>}
+            <span className={`avp-due ${d.cls}`}>{d.text}</span>
+            {x.by && <span className="avp-by">von {x.by}</span>}
+            {!infoFrom && (
+              <button type="button" className="btn sm avp-ok" disabled={!!busy} onClick={() => erledigt(it, x)} title={`${x.label} auf „bereit“ setzen (sieht man sofort in der Arbeitsvorbereitung)`}>
+                {busy === `${it.orderId}|${x.id}` ? "…" : "Erledigt"}
+              </button>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
 
   const row = (it, kind, infoFrom) => {
     const p = splitProduct(it.product);
@@ -68,7 +141,6 @@ export default function Teile({ viewId, today, canStart, onStart, goTo }) {
                   {st.label}
                 </span>
               ))}
-            {kind === "av" && it.open.map((l) => <span key={l} className="chip">{l}</span>)}
             {it.machine && <span className="part-m">{it.machine}</span>}
             {it.noMachine && <span className="part-m">noch ohne Maschine</span>}
             {kind === "av" && !it.planned && <span className="part-m">noch nicht eingeplant</span>}
@@ -77,7 +149,7 @@ export default function Teile({ viewId, today, canStart, onStart, goTo }) {
           {kind === "teil" && (
             <div className={`part-av ${it.avReady ? "ok" : "open"}`}>{it.avReady ? "Vorbereitung bereit" : `Vorbereitung fehlt: ${it.avOpen.join(", ")}`}</div>
           )}
-          {kind === "av" && it.readyBy && <div className="part-av open">bereit sein bis {fmtShort(it.readyBy)}</div>}
+          {kind === "av" && avLines(it, infoFrom)}
         </div>
         <div className="part-act">
           {it.odooId && (
@@ -121,6 +193,7 @@ export default function Teile({ viewId, today, canStart, onStart, goTo }) {
         <section className="bsec">
           <h2>
             Arbeitsvorbereitung <span className="cntb quiet">{data.avTotal}</span>
+            {data.avNeu > 0 && <span className="avp-neu head">{data.avNeu} neu</span>}
           </h2>
           <div className="brecent">{data.av.map((it) => row(it, "av"))}</div>
           {data.avTotal > data.av.length && <div className="part-more">und {data.avTotal - data.av.length} weitere in der Arbeitsvorbereitung</div>}
