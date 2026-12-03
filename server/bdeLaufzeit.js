@@ -42,6 +42,9 @@ const FINAL = ["done", "cancel"];
 // Schritt eines Arbeitsgangs (am Namen, sonst am Arbeitsplatz)
 const stepOfWo = (w) => stepOf(w.name) || stepOf(m2o(w.workcenter_id)?.name);
 const machineOf = (w) => m2o(w.workcenter_id)?.name || "";
+// Externer Arbeitsgang (Beschichten, Eloxieren, Härten … beim Lieferanten): Arbeitsplatz "… (EXTERN)". Den stempelt niemand, deshalb
+// meldet die App ihn fertig, wenn die Teile zurück sind (beim Abschließen des Auftrags).
+export const isExternWo = (w) => /\bextern\b/i.test(machineOf(w));
 // Name eines Arbeitsplatzes ohne Zusatz in Klammern und ohne Groß-/Kleinschreibung. Die Sammelplätze heißen in Odoo
 // "Fräsen (Maschine offen)" und "Rüsten (Maschine offen)", früher FRÄSEN und RÜSTEN: Beides ist derselbe Platz ("fräsen", "rüsten").
 export const baseName = (v) =>
@@ -164,12 +167,22 @@ export default function registerBdeLaufzeit(app, ctx) {
 
   // Arbeitsgänge eines Fertigungsauftrags: wie weit ist er, kann er abgeschlossen werden?
   async function productionInfo(productionId) {
-    const [p] = await odoo.read("mrp.production", "read", { ids: [productionId], fields: ["name", "state"] });
+    const [p] = await odoo.read("mrp.production", "read", { ids: [productionId], fields: ["name", "state", "product_id"] });
     const rows = await odoo.read("mrp.workorder", "search_read", { domain: [["production_id", "=", productionId]], fields: WO_FIELDS, order: "sequence asc, id asc", limit: 40 });
     const steps = rows
       .filter((r) => r.state !== "cancel")
-      .map((r) => ({ id: r.id, step: stepOfWo(r) || r.name, machine: machineOf(r), state: r.state, sequence: r.sequence || 0 }));
-    return { id: productionId, fa: p ? p.name : null, state: p ? p.state : null, steps, allDone: steps.length > 0 && steps.every((s) => s.state === "done") };
+      .map((r) => ({ id: r.id, step: stepOfWo(r) || r.name, machine: machineOf(r), state: r.state, sequence: r.sequence || 0, extern: isExternWo(r) }));
+    const offen = steps.filter((s) => s.state !== "done");
+    return {
+      id: productionId,
+      fa: p ? p.name : null,
+      product: p && Array.isArray(p.product_id) ? String(p.product_id[1]) : null,
+      state: p ? p.state : null,
+      steps,
+      allDone: steps.length > 0 && offen.length === 0,
+      // Nur noch externe Arbeitsgänge offen: abschließen, sobald die Teile zurück sind
+      externOnly: offen.length > 0 && offen.every((s) => s.extern),
+    };
   }
 
   // Notiz im Fertigungsauftrag ablegen (nur interne Notiz, keine E-Mail)
@@ -424,18 +437,56 @@ export default function registerBdeLaufzeit(app, ctx) {
     }
   });
 
+  // Aufträge bei externer Bearbeitung: alles Eigene ist fertig, offen sind nur noch externe Arbeitsgänge. Liste auf Mein Arbeitsplatz, damit
+  // jemand den Auftrag abschließt, sobald die Teile zurück sind (sonst bleibt er offen und die Lieferung wartet).
+  app.get("/api/bde/extern", async (req, res) => {
+    if (!guard(req, res)) return;
+    try {
+      const wos = await odoo.read("mrp.workorder", "search_read", {
+        domain: [["state", "not in", ["done", "cancel"]], ["workcenter_id.name", "ilike", "extern"], ["production_id.state", "not in", ["done", "cancel", "draft"]]],
+        fields: ["production_id", "workcenter_id"],
+        limit: 200,
+      });
+      const ids = [...new Set(wos.filter((w) => isExternWo(w)).map((w) => m2o(w.production_id)?.id).filter(Boolean))].slice(0, 60);
+      const items = [];
+      for (const id of ids) {
+        const info = await productionInfo(id);
+        if (!info.externOnly || ["done", "cancel"].includes(info.state)) continue;
+        const ext = info.steps.filter((x) => x.state !== "done");
+        items.push({ productionId: id, fa: info.fa, product: info.product, extern: ext.map((x) => x.machine || x.step) });
+      }
+      items.sort((a, b) => String(a.fa).localeCompare(String(b.fa)));
+      res.json({ items });
+    } catch (err) {
+      ctx.fail(res, err);
+    }
+  });
+
   // Fertigungsauftrag abschließen ("Alles produzieren", "Als erledigt markieren"): bucht in Odoo Material und fertiges Teil. Nur wenn alle
   // Arbeitsgänge fertig sind. Fragt Odoo etwas zurück (Mengenabweichung, Restmenge ...), bleibt der Auftrag offen und die App sagt, dass es in Odoo zu klären ist.
+  // externZurueck: Die Teile sind von der externen Bearbeitung zurück. Dann meldet die App die offenen externen Arbeitsgänge zuerst fertig
+  // (nur wenn sonst alles fertig ist und auf ihnen keine Zeit läuft) und schließt danach ab.
   app.post("/api/bde/auftrag/abschliessen", async (req, res) => {
     const s = guardWrite(req, res);
     if (!s) return;
     try {
+      await ctx.ensureEmployees();
       const id = toInt(req.body && req.body.productionId);
       if (!Number.isInteger(id) || id <= 0) throw userErr("Fertigungsauftrag nicht gefunden");
-      const info = await productionInfo(id);
+      let info = await productionInfo(id);
       if (["done", "cancel"].includes(info.state)) throw userErr("Der Fertigungsauftrag ist schon abgeschlossen");
+      const label = (x) => (x.machine && (x.step === "Fräsen" || x.extern) ? `${x.step} (${x.machine})` : x.step);
+      if ((req.body || {}).externZurueck === true && info.externOnly) {
+        const ext = info.steps.filter((x) => x.state !== "done");
+        const running = await odoo.read("mrp.workcenter.productivity", "search_count", { domain: [["workorder_id", "in", ext.map((x) => x.id)], ["date_end", "=", false]] });
+        if (running) throw userErr("Auf dem externen Arbeitsgang läuft noch eine Zeit. Bitte zuerst beenden.");
+        for (const x of ext) await odoo.write("mrp.workorder", "button_finish", { ids: [x.id] });
+        await postNote(id, `Von externer Bearbeitung zurück: ${ext.map(label).join(", ")} fertig gemeldet über die Produktions-App (${nameOf(s.e)}, ${today()})`).catch(() => {});
+        ctx.invalidate();
+        info = await productionInfo(id);
+      }
       const offen = info.steps.filter((x) => x.state !== "done");
-      if (offen.length) throw userErr(`Erst müssen alle Arbeitsgänge fertig sein. Offen: ${offen.map((x) => (x.machine && x.step === "Fräsen" ? `${x.step} (${x.machine})` : x.step)).join(", ")}`);
+      if (offen.length) throw userErr(`Erst müssen alle Arbeitsgänge fertig sein. Offen: ${offen.map(label).join(", ")}`);
       const [p] = await odoo.read("mrp.production", "read", { ids: [id], fields: ["product_qty", "qty_producing"] });
       if (p && p.product_qty > 0 && p.qty_producing !== p.product_qty) await odoo.write("mrp.production", "write", { ids: [id], vals: { qty_producing: p.product_qty } });
       const result = await odoo.write("mrp.production", "button_mark_done", { ids: [id] });

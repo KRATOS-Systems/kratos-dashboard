@@ -322,6 +322,56 @@ try {
   assert.equal(((await odoo("/__state"))["mrp.production"].find((x) => x.id === pid)).state, "progress");
   ok("Stellt Odoo beim Abschließen eine Rückfrage, bleibt der Auftrag offen und die App verweist auf Odoo");
 
+  // Externe Bearbeitung nach der QS (wie FA01363: QS, dann Oberfläche beim Beschichter): Den externen Arbeitsgang stempelt niemand
+  const [wcExt] = await mock("mrp.workcenter", "create", { vals_list: [{ name: "OBERFLÄCHENBEHANDLUNG (EXTERN)" }] });
+  const [pe] = await mock("mrp.production", "create", { vals_list: [{ name: "FA03001", product_id: 2901, state: "progress", origin: "A03001", product_qty: 12, qty_producing: 0 }] });
+  const [, , qsE, extE] = await mock("mrp.workorder", "create", {
+    vals_list: [
+      { name: "Rüsten", production_id: pe, workcenter_id: 16, product_id: 2901, state: "done", sequence: 1 },
+      { name: "Fräsen", production_id: pe, workcenter_id: 14, product_id: 2901, state: "done", sequence: 2 },
+      { name: "QS Endprüfung", production_id: pe, workcenter_id: 5, product_id: 2901, state: "ready", sequence: 3 },
+      { name: "Oberfläche", production_id: pe, workcenter_id: wcExt, product_id: 2901, state: "blocked", sequence: 4 },
+    ],
+  });
+  r = await api("GET", "/api/bde/extern");
+  assert.deepEqual(r.items, [], "solange die QS offen ist, steht der Auftrag nicht in der Liste");
+  r = await api("POST", "/api/bde/fertig", { workorderId: qsE });
+  assert.equal(r.status, 200, JSON.stringify(r));
+  assert.equal(r.production.allDone, false);
+  assert.equal(r.production.externOnly, true);
+  ok("QS fertig, danach ist nur noch die Oberfläche (extern) offen: die App erkennt das (externOnly)");
+
+  r = await api("POST", "/api/bde/auftrag/abschliessen", { productionId: pe });
+  assert.equal(r.status, 400);
+  assert.match(r.error, /Offen: Oberfläche \(OBERFLÄCHENBEHANDLUNG \(EXTERN\)\)/);
+  r = await api("GET", "/api/bde/extern");
+  assert.deepEqual(r.items.map((i) => [i.fa, i.extern]), [["FA03001", ["OBERFLÄCHENBEHANDLUNG (EXTERN)"]]]);
+  ok("Ohne „Teile zurück“ bleibt der Auftrag offen und steht in der Liste „Bei externer Bearbeitung“");
+
+  r = await api("POST", "/api/bde/auftrag/abschliessen", { productionId: pe, externZurueck: true });
+  assert.equal(r.status, 200, JSON.stringify(r));
+  assert.equal(r.state, "done");
+  const sE = await odoo("/__state");
+  assert.equal(sE["mrp.workorder"].find((x) => x.id === extE).state, "done");
+  assert.equal(sE["mrp.production"].find((x) => x.id === pe).qty_producing, 12);
+  assert.ok(sE["mail.message"].filter((m) => m.res_id === pe).some((m) => /Von externer Bearbeitung zurück: Oberfläche/.test(m.body)));
+  assert.deepEqual((await api("GET", "/api/bde/extern")).items, []);
+  ok("„Teile zurück“: Oberfläche fertig gemeldet, Auftrag mit 12 Stück abgeschlossen, Notiz im Auftrag, Liste wieder leer");
+
+  // externZurueck darf nie eigene offene Arbeitsgänge überspringen
+  const [pe2] = await mock("mrp.production", "create", { vals_list: [{ name: "FA03002", product_id: 2901, state: "progress", origin: "A03002", product_qty: 2, qty_producing: 0 }] });
+  await mock("mrp.workorder", "create", {
+    vals_list: [
+      { name: "QS Endprüfung", production_id: pe2, workcenter_id: 5, product_id: 2901, state: "ready", sequence: 1 },
+      { name: "Oberfläche", production_id: pe2, workcenter_id: wcExt, product_id: 2901, state: "blocked", sequence: 2 },
+    ],
+  });
+  r = await api("POST", "/api/bde/auftrag/abschliessen", { productionId: pe2, externZurueck: true });
+  assert.equal(r.status, 400);
+  assert.match(r.error, /Offen: QS, Oberfläche/);
+  assert.ok((await odoo("/__state"))["mrp.workorder"].filter((x) => x.production_id === pe2).every((x) => x.state !== "done"));
+  ok("Ist noch die QS offen, meldet „Teile zurück“ nichts fertig und schließt nicht ab");
+
   // --- Planung: Arbeitsgänge einer Position (Dashboard) legen die Arbeitsschritte auch in Odoo an ---
   const [p2] = await mock("mrp.production", "create", { vals_list: [{ name: "FA02001", product_id: 2901, state: "confirmed", origin: "A02001", product_qty: 4, qty_producing: 0 }] });
   const wo2 = await mock("mrp.workorder", "create", {

@@ -17,7 +17,7 @@ function PrioBlock() {
   const [d, setD] = usePrio(0);
   return <PrioLeiste data={d} setData={setD} />;
 }
-import { afterStop, LaufzeitOffen, LaufzeitNachtragen } from "./Laufzeit.jsx";
+import { afterStop, LaufzeitOffen, LaufzeitNachtragen, ExternOffen } from "./Laufzeit.jsx";
 import RechnungBereit from "./Rechnung.jsx";
 import { AmpelLeiste } from "./Ampel.jsx";
 import { pollEvery } from "./poll.js";
@@ -303,6 +303,7 @@ function ArbeitsplatzInner({ onGreet, goTo }) {
 
       {operate && <LaufzeitOffen />}
       {operate && own && <LaufzeitNachtragen />}
+      {operate && own && <ExternOffen />}
 
       <Teile viewId={viewId} today={todayStr()} goTo={goTo} canStart={operate} onStart={(st) => run({ action: "start", workorderId: st.workorderId }, `${st.label} gestartet`)} />
 

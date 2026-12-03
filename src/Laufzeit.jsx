@@ -67,6 +67,7 @@ function LaufzeitDialog({ req, onClose }) {
   const [rueH, setRueH] = useState("");
   const [fraH, setFraH] = useState("");
   const [back, setBack] = useState("status");
+  const [extern, setExtern] = useState(req.extern || null); // offene externe Arbeitsgänge (Arbeitsplatz), für "Teile von extern zurück?"
   // Bei "prog" ist die Nummer die der Programmierung, die Laufzeit gehört aber zum Fräsen desselben Auftrags
   const ref = req.workorderId && req.mode !== "prog" ? { workorderId: req.workorderId } : { productionId: req.productionId };
   const productionId = (st && st.productionId) || req.productionId || null;
@@ -88,6 +89,10 @@ function LaufzeitDialog({ req, onClose }) {
     let alive = true;
     if (req.mode === "fertig") {
       setView("fertigfrage"); // Rüsten und QS haben keine Laufzeit-Daten, nur die Frage
+      return undefined;
+    }
+    if (req.mode === "extern") {
+      setView("externfrage"); // aus der Liste "Bei externer Bearbeitung"
       return undefined;
     }
     load()
@@ -216,14 +221,20 @@ function LaufzeitDialog({ req, onClose }) {
         setView("abschluss");
         return;
       }
+      if (d.step === "QS" && d.production && d.production.externOnly) {
+        toast(`${label} fertig gemeldet`);
+        setExtern(d.production.steps.filter((x) => x.state !== "done").map((x) => x.machine || x.step));
+        setView("externfrage");
+        return;
+      }
       const offen = d.production ? d.production.steps.filter((x) => x.state !== "done") : [];
       toast(`${label} fertig gemeldet${d.step === "QS" && offen.length ? ` · noch offen: ${offen.map((x) => x.step).join(", ")}` : ""}`);
       onClose();
     });
 
-  const closeProduction = () =>
+  const closeProduction = (externZurueck = false) =>
     run(async () => {
-      await call("POST", "/api/bde/auftrag/abschliessen", { productionId });
+      await call("POST", "/api/bde/auftrag/abschliessen", { productionId, externZurueck });
       toast(`Fertigungsauftrag ${req.fa || (st && st.fa) || ""} abgeschlossen`);
       notifyChanged();
       onClose();
@@ -294,7 +305,7 @@ function LaufzeitDialog({ req, onClose }) {
             <p className="lzhint">Alle Arbeitsgänge sind fertig. Beim Abschließen bucht Odoo das Material ab und das fertige Teil ins Lager.</p>
             {errBox}
             <div className="lzbtns">
-              <button type="button" className="bbtn primary" disabled={busy} onClick={closeProduction}>
+              <button type="button" className="bbtn primary" disabled={busy} onClick={() => closeProduction(false)}>
                 Fertigungsauftrag abschließen
               </button>
               <button type="button" className="bbtn" disabled={busy} onClick={() => openSchritt("abschluss")}>
@@ -304,6 +315,29 @@ function LaufzeitDialog({ req, onClose }) {
             <div className="lzfoot">
               <button type="button" className="btn quiet" onClick={onClose}>
                 Später
+              </button>
+            </div>
+          </>
+        )}
+
+        {view === "externfrage" && (
+          <>
+            <h3>Teile von extern zurück?</h3>
+            {head}
+            <p className="lzhint">
+              Offen ist nur noch <b>{(extern || []).join(", ") || "die externe Bearbeitung"}</b>. Sind die Teile zurück, meldet die App das fertig und schließt den
+              Fertigungsauftrag ab: Odoo bucht das Material ab und das fertige Teil ins Lager, danach kann geliefert werden.
+            </p>
+            {req.mode !== "extern" && <p className="lzhint">Sonst steht der Auftrag auf Mein Arbeitsplatz unter „Bei externer Bearbeitung“, bis die Teile zurück sind.</p>}
+            {errBox}
+            <div className="lzbtns">
+              <button type="button" className="bbtn primary" disabled={busy || !edit} onClick={() => closeProduction(true)}>
+                Ja, zurück · Auftrag abschließen
+              </button>
+            </div>
+            <div className="lzfoot">
+              <button type="button" className="btn quiet" onClick={onClose}>
+                {req.mode === "extern" ? "Abbrechen" : "Nein, die Teile gehen erst raus"}
               </button>
             </div>
           </>
@@ -770,6 +804,43 @@ export function LaufzeitNachtragen({ refreshKey }) {
               onClick={() => askLaufzeit({ workorderId: i.workorderId, productionId: i.productionId, fa: i.fa, product: i.product, step: "Fräsen", mode: "status", nachtragen: true })}
             >
               Nachtragen
+            </button>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// Liste auf Mein Arbeitsplatz: Aufträge, bei denen alles Eigene fertig ist und nur noch die externe Bearbeitung (Beschichten, Eloxieren …)
+// offen ist. Sind die Teile zurück, schließt "Zurück · abschließen" den Auftrag ab, damit geliefert werden kann. Ohne solche Aufträge erscheint nichts.
+export function ExternOffen({ refreshKey }) {
+  const [items, setItems] = useState([]);
+  const load = useCallback(() => {
+    call("GET", "/api/bde/extern")
+      .then((d) => setItems(d.items || []))
+      .catch(() => setItems([]));
+  }, []);
+  useEffect(() => {
+    load();
+    window.addEventListener("bde-changed", load);
+    return () => window.removeEventListener("bde-changed", load);
+  }, [load, refreshKey]);
+  if (!items.length) return null;
+  return (
+    <section className="bsec lzoffen">
+      <h2>
+        Bei externer Bearbeitung <span className="cntb">{items.length}</span>
+      </h2>
+      <div className="brecent">
+        {items.map((i) => (
+          <div className="card brow" key={i.productionId}>
+            <span className="bact">Extern</span>
+            <b className="mono">{i.fa}</b>
+            <span className="t">{i.product}</span>
+            <span className="when">{i.extern.join(", ")}</span>
+            <button type="button" className="btn sm" onClick={() => askLaufzeit({ mode: "extern", productionId: i.productionId, fa: i.fa, product: i.product, extern: i.extern })}>
+              Zurück · abschließen
             </button>
           </div>
         ))}
