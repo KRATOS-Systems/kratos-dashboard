@@ -1,0 +1,2965 @@
+[
+ {
+  "browser": "chrome",
+  "view": "desktop",
+  "theme": "dark",
+  "page": "planung",
+  "ms": 4421,
+  "log": [],
+  "m": {
+   "title": "Kratos Produktionsplanung",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 41,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 4,
+   "lowContrast": [
+    {
+     "text": "10",
+     "ratio": 4.49,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "So15",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 10.5
+    },
+    {
+     "text": "15",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "So22",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 10.5
+    },
+    {
+     "text": "22",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "Keine Aufträge",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 13
+    }
+   ],
+   "lowContrastCount": 6,
+   "placeholderText": false,
+   "focusable": 43,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Produktionsplanung Dienstag, 10.11.2026 · KW 46 · Früh + Spät, 75 h pro Woche × 80 % Nutzung Aus Excel importieren LIEFERTERMIN GEFÄHRDET 0 Aufträge NOCH KEINE "
+  },
+  "shot": "chrome-desktop-dark-planung.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "desktop",
+  "theme": "dark",
+  "page": "av",
+  "ms": 4678,
+  "log": [],
+  "m": {
+   "title": "Kratos Arbeitsvorbereitung",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 19,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [],
+   "lowContrastCount": 0,
+   "placeholderText": false,
+   "focusable": 21,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Arbeitsvorbereitung Was ist bereit, was fehlt noch? Die Maschine weist die Planung zu. Es fehlt etwas0 Startet in 7 Tagen0 Alle offenen0 Zuständig: alle Zuständ"
+  },
+  "shot": "chrome-desktop-dark-av.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "desktop",
+  "theme": "dark",
+  "page": "dashboard",
+  "ms": 4601,
+  "log": [],
+  "m": {
+   "title": "Kratos Dashboard",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 15,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [],
+   "lowContrastCount": 0,
+   "placeholderText": true,
+   "focusable": 16,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Produktionsdashboard Noch keine Auswertung Keine Daten Zählerstände eintragen Noch keine Auswertung. Für eine Woche werden zwei aufeinanderfolgende Ablesungen b"
+  },
+  "shot": "chrome-desktop-dark-dashboard.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "desktop",
+  "theme": "dark",
+  "page": "team",
+  "ms": 3773,
+  "log": [
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/3"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/2"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/11"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/5"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/14"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/10"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   }
+  ],
+  "m": {
+   "title": "Kratos Team",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 21,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "Nichts gebucht",
+     "ratio": 4.01,
+     "need": 4.5,
+     "size": 14
+    },
+    {
+     "text": "Nino Posset",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Alexander Barsukov",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Thomas",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Dardan Rama",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 19
+    }
+   ],
+   "lowContrastCount": 5,
+   "placeholderText": false,
+   "focusable": 23,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Team Wer arbeitet woran · Stand 19:10 Vollbild DMU 40 EVO Nichts zu tun DMU 50 Nichts zu tun M1 Nichts zu tun H800U Nichts zu tun Läuft ohne bekannte Maschine: "
+  },
+  "shot": "chrome-desktop-dark-team.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "desktop",
+  "theme": "dark",
+  "page": "platz",
+  "ms": 4028,
+  "log": [
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/2"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   }
+  ],
+  "m": {
+   "title": "Kratos Mein Arbeitsplatz",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 31,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "AV, QS, Instandhaltung, Unterbrechung",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "text": "Anwesend, aber nirgends gebucht",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "text": "zuletzt 09.11., 17:10",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "zuletzt 23.06., 20:10",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "Stand 19:10 · Zeiten aus Odoo, Woche ab ",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12
+    }
+   ],
+   "lowContrastCount": 5,
+   "placeholderText": false,
+   "focusable": 37,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "AR Mein Arbeitsplatz Angemeldet als Aurel Rama Mehr Abmelden DMU 40 EVO Nichts zu tun DMU 50 Nichts zu tun M1 Nichts zu tun H800U Nichts zu tun Läuft ohne bekan"
+  },
+  "shot": "chrome-desktop-dark-platz.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "desktop",
+  "theme": "dark",
+  "page": "hilfe",
+  "ms": 2956,
+  "log": [
+   {
+    "t": "requestfailed",
+    "msg": "/anleitung/?embed=1 net::ERR_ABORTED"
+   }
+  ],
+  "m": {
+   "title": "Kratos Hilfe",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 14,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [],
+   "lowContrastCount": 0,
+   "placeholderText": false,
+   "focusable": 14,
+   "lang": "de",
+   "h1": 0,
+   "bodyText": ""
+  },
+  "shot": "chrome-desktop-dark-hilfe.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "desktop",
+  "theme": "dark",
+  "page": "kiosk",
+  "ms": 3621,
+  "log": [],
+  "m": {
+   "title": "Kratos Kiosk",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 1,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [],
+   "lowContrastCount": 0,
+   "placeholderText": false,
+   "focusable": 2,
+   "lang": "de",
+   "h1": 0,
+   "bodyText": "Kiosk freischalten Einmal den Kiosk-Schlüssel eingeben. Er bleibt auf diesem Gerät gespeichert. Freischalten"
+  },
+  "shot": "chrome-desktop-dark-kiosk.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "desktop",
+  "theme": "light",
+  "page": "planung",
+  "ms": 3239,
+  "log": [],
+  "m": {
+   "title": "Kratos Produktionsplanung",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 41,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 4,
+   "lowContrast": [
+    {
+     "text": "Dienstag, 10.11.2026 · KW 46 · Früh + Sp",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Liefertermin gefährdet",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 11
+    },
+    {
+     "text": "0 Aufträge",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "Noch keine Maschine",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 11
+    },
+    {
+     "text": "0 Positionen",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "Starten bald, nicht bereit",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 11
+    },
+    {
+     "text": "Nächste freie Maschine",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 11
+    },
+    {
+     "text": "Aufträge0",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 14
+    },
+    {
+     "text": "Einstellungen",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 14
+    },
+    {
+     "text": "Wochen",
+     "ratio": 1.12,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "2 Wochen",
+     "ratio": 1.12,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Mo09",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 10.5
+    }
+   ],
+   "lowContrastCount": 50,
+   "placeholderText": false,
+   "focusable": 43,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Produktionsplanung Dienstag, 10.11.2026 · KW 46 · Früh + Spät, 75 h pro Woche × 80 % Nutzung Aus Excel importieren LIEFERTERMIN GEFÄHRDET 0 Aufträge NOCH KEINE "
+  },
+  "shot": "chrome-desktop-light-planung.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "desktop",
+  "theme": "light",
+  "page": "av",
+  "ms": 4051,
+  "log": [],
+  "m": {
+   "title": "Kratos Arbeitsvorbereitung",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 19,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "Was ist bereit, was fehlt noch? Die Masc",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Dringlichkeit",
+     "ratio": 1.12,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Für alle offenen Positionen ist die Arbe",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 14
+    },
+    {
+     "text": "„Muss bis“ ist der Tag, bis zu dem alles",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 12.5
+    }
+   ],
+   "lowContrastCount": 4,
+   "placeholderText": false,
+   "focusable": 21,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Arbeitsvorbereitung Was ist bereit, was fehlt noch? Die Maschine weist die Planung zu. Es fehlt etwas0 Startet in 7 Tagen0 Alle offenen0 Zuständig: alle Zuständ"
+  },
+  "shot": "chrome-desktop-light-av.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "desktop",
+  "theme": "light",
+  "page": "dashboard",
+  "ms": 4072,
+  "log": [],
+  "m": {
+   "title": "Kratos Dashboard",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 15,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "Noch keine Auswertung",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Zählerstände eintragen",
+     "ratio": 1.35,
+     "need": 4.5,
+     "size": 14
+    },
+    {
+     "text": "Noch keine Auswertung. Für eine Woche we",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 14
+    }
+   ],
+   "lowContrastCount": 3,
+   "placeholderText": true,
+   "focusable": 16,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Produktionsdashboard Noch keine Auswertung Keine Daten Zählerstände eintragen Noch keine Auswertung. Für eine Woche werden zwei aufeinanderfolgende Ablesungen b"
+  },
+  "shot": "chrome-desktop-light-dashboard.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "desktop",
+  "theme": "light",
+  "page": "team",
+  "ms": 3216,
+  "log": [
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/3"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/2"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/11"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/5"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/14"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/10"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   }
+  ],
+  "m": {
+   "title": "Kratos Team",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 21,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "Wer arbeitet woran · Stand 19:11",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Läuft ohne bekannte Maschine: FA01070",
+     "ratio": 3.26,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "text": "Nichts gebucht",
+     "ratio": 3.03,
+     "need": 4.5,
+     "size": 14
+    },
+    {
+     "text": "140 Tage",
+     "ratio": 3.66,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "Läuft länger als geplant · seit 23.06., ",
+     "ratio": 3.66,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "Nino Posset",
+     "ratio": 2.24,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Alexander Barsukov",
+     "ratio": 2.24,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Thomas",
+     "ratio": 2.24,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Dardan Rama",
+     "ratio": 2.24,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Läuft",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "Da, nichts gebucht",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "Doppelt gestempelt",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 12.5
+    }
+   ],
+   "lowContrastCount": 14,
+   "placeholderText": false,
+   "focusable": 23,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Team Wer arbeitet woran · Stand 19:11 Vollbild DMU 40 EVO Nichts zu tun DMU 50 Nichts zu tun M1 Nichts zu tun H800U Nichts zu tun Läuft ohne bekannte Maschine: "
+  },
+  "shot": "chrome-desktop-light-team.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "desktop",
+  "theme": "light",
+  "page": "platz",
+  "ms": 3255,
+  "log": [
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/2"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   }
+  ],
+  "m": {
+   "title": "Kratos Mein Arbeitsplatz",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 39,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "Angemeldet als Aurel Rama",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Automatisch öffnen",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Läuft ohne bekannte Maschine: FA01070",
+     "ratio": 3.26,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "text": "Fräsen · FA01070 · A00958",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "140 Tage",
+     "ratio": 2.71,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "Läuft länger als geplant · seit 23.06., ",
+     "ratio": 2.71,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "To-do",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "text": "Fertigungsauftrag FA01307",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "seit 2 Tagen fällig",
+     "ratio": 3.76,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Bohrbild mit Zeichnung abgleichen",
+     "ratio": 2.24,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "Anruf",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "text": "Einkauf P00077",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    }
+   ],
+   "lowContrastCount": 29,
+   "placeholderText": false,
+   "focusable": 48,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "AR Mein Arbeitsplatz Angemeldet als Aurel Rama Mehr Abmelden DMU 40 EVO Nichts zu tun DMU 50 Nichts zu tun M1 Nichts zu tun H800U Nichts zu tun Läuft ohne bekan"
+  },
+  "shot": "chrome-desktop-light-platz.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "desktop",
+  "theme": "light",
+  "page": "hilfe",
+  "ms": 2771,
+  "log": [],
+  "m": {
+   "title": "Kratos Hilfe",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 14,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [],
+   "lowContrastCount": 0,
+   "placeholderText": false,
+   "focusable": 14,
+   "lang": "de",
+   "h1": 0,
+   "bodyText": ""
+  },
+  "shot": "chrome-desktop-light-hilfe.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "desktop",
+  "theme": "light",
+  "page": "kiosk",
+  "ms": 3069,
+  "log": [],
+  "m": {
+   "title": "Kratos Kiosk",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 1,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "Einmal den Kiosk-Schlüssel eingeben. Er ",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    }
+   ],
+   "lowContrastCount": 1,
+   "placeholderText": false,
+   "focusable": 2,
+   "lang": "de",
+   "h1": 0,
+   "bodyText": "Kiosk freischalten Einmal den Kiosk-Schlüssel eingeben. Er bleibt auf diesem Gerät gespeichert. Freischalten"
+  },
+  "shot": "chrome-desktop-light-kiosk.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "tablet",
+  "theme": "dark",
+  "page": "planung",
+  "ms": 3058,
+  "log": [],
+  "m": {
+   "title": "Kratos Produktionsplanung",
+   "overflowX": false,
+   "scrollW": 768,
+   "buttons": 40,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 4,
+   "lowContrast": [
+    {
+     "text": "10",
+     "ratio": 4.49,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "So15",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 10.5
+    },
+    {
+     "text": "15",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "So22",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 10.5
+    },
+    {
+     "text": "22",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "Keine Aufträge",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 13
+    }
+   ],
+   "lowContrastCount": 6,
+   "placeholderText": false,
+   "focusable": 42,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Produktionsplanung Arbeitsvorbereitung Dashboard Team Mein Arbeitsplatz Produktionsplanung Dienstag, 10.11.2026 · KW 46 · Früh + Spät, 75 h pro Woche × 80 % Nut"
+  },
+  "shot": "chrome-tablet-dark-planung.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "tablet",
+  "theme": "dark",
+  "page": "av",
+  "ms": 3941,
+  "log": [],
+  "m": {
+   "title": "Kratos Arbeitsvorbereitung",
+   "overflowX": false,
+   "scrollW": 768,
+   "buttons": 18,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [],
+   "lowContrastCount": 0,
+   "placeholderText": false,
+   "focusable": 20,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Produktionsplanung Arbeitsvorbereitung Dashboard Team Mein Arbeitsplatz Arbeitsvorbereitung Was ist bereit, was fehlt noch? Die Maschine weist die Planung zu. E"
+  },
+  "shot": "chrome-tablet-dark-av.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "tablet",
+  "theme": "dark",
+  "page": "dashboard",
+  "ms": 4064,
+  "log": [],
+  "m": {
+   "title": "Kratos Dashboard",
+   "overflowX": false,
+   "scrollW": 768,
+   "buttons": 14,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [],
+   "lowContrastCount": 0,
+   "placeholderText": true,
+   "focusable": 15,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Produktionsplanung Arbeitsvorbereitung Dashboard Team Mein Arbeitsplatz Produktionsdashboard Noch keine Auswertung Keine Daten Zählerstände eintragen Noch keine"
+  },
+  "shot": "chrome-tablet-dark-dashboard.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "tablet",
+  "theme": "dark",
+  "page": "team",
+  "ms": 2965,
+  "log": [
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/3"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/2"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/11"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/5"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/14"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/10"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   }
+  ],
+  "m": {
+   "title": "Kratos Team",
+   "overflowX": false,
+   "scrollW": 768,
+   "buttons": 20,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "Nichts gebucht",
+     "ratio": 4.01,
+     "need": 4.5,
+     "size": 14
+    },
+    {
+     "text": "Nino Posset",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Alexander Barsukov",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Thomas",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Dardan Rama",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 19
+    }
+   ],
+   "lowContrastCount": 5,
+   "placeholderText": false,
+   "focusable": 22,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Produktionsplanung Arbeitsvorbereitung Dashboard Team Mein Arbeitsplatz Team Wer arbeitet woran · Stand 19:11 Vollbild DMU 40 EVO Nichts zu tun DMU 50 Nichts zu"
+  },
+  "shot": "chrome-tablet-dark-team.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "tablet",
+  "theme": "dark",
+  "page": "platz",
+  "ms": 3032,
+  "log": [
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/2"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   }
+  ],
+  "m": {
+   "title": "Kratos Mein Arbeitsplatz",
+   "overflowX": false,
+   "scrollW": 768,
+   "buttons": 37,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "Bohrbild mit Zeichnung abgleichen",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "gestoppt",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "AV, QS, Instandhaltung, Unterbrechung",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "text": "Anwesend, aber nirgends gebucht",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "text": "zuletzt 09.11., 17:10",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "zuletzt 23.06., 20:10",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "Stand 19:11 · Zeiten aus Odoo, Woche ab ",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12
+    }
+   ],
+   "lowContrastCount": 7,
+   "placeholderText": false,
+   "focusable": 45,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Produktionsplanung Arbeitsvorbereitung Dashboard Team Mein Arbeitsplatz AR Mein Arbeitsplatz Angemeldet als Aurel Rama Abmelden DMU 40 EVO Nichts zu tun DMU 50 "
+  },
+  "shot": "chrome-tablet-dark-platz.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "tablet",
+  "theme": "dark",
+  "page": "hilfe",
+  "ms": 4375,
+  "log": [],
+  "m": {
+   "title": "Kratos Hilfe",
+   "overflowX": false,
+   "scrollW": 768,
+   "buttons": 13,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [],
+   "lowContrastCount": 0,
+   "placeholderText": false,
+   "focusable": 13,
+   "lang": "de",
+   "h1": 0,
+   "bodyText": "Produktionsplanung Arbeitsvorbereitung Dashboard Team Mein Arbeitsplatz"
+  },
+  "shot": "chrome-tablet-dark-hilfe.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "tablet",
+  "theme": "dark",
+  "page": "kiosk",
+  "ms": 3226,
+  "log": [],
+  "m": {
+   "title": "Kratos Kiosk",
+   "overflowX": false,
+   "scrollW": 768,
+   "buttons": 1,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [],
+   "lowContrastCount": 0,
+   "placeholderText": false,
+   "focusable": 2,
+   "lang": "de",
+   "h1": 0,
+   "bodyText": "Kiosk freischalten Einmal den Kiosk-Schlüssel eingeben. Er bleibt auf diesem Gerät gespeichert. Freischalten"
+  },
+  "shot": "chrome-tablet-dark-kiosk.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "tablet",
+  "theme": "light",
+  "page": "planung",
+  "ms": 2618,
+  "log": [],
+  "m": {
+   "title": "Kratos Produktionsplanung",
+   "overflowX": false,
+   "scrollW": 768,
+   "buttons": 40,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 4,
+   "lowContrast": [
+    {
+     "text": "Dienstag, 10.11.2026 · KW 46 · Früh + Sp",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Liefertermin gefährdet",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 11
+    },
+    {
+     "text": "0 Aufträge",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "Noch keine Maschine",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 11
+    },
+    {
+     "text": "0 Positionen",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "Starten bald, nicht bereit",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 11
+    },
+    {
+     "text": "Nächste freie Maschine",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 11
+    },
+    {
+     "text": "Aufträge0",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 14
+    },
+    {
+     "text": "Einstellungen",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 14
+    },
+    {
+     "text": "Wochen",
+     "ratio": 1.12,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "2 Wochen",
+     "ratio": 1.12,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Mo09",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 10.5
+    }
+   ],
+   "lowContrastCount": 50,
+   "placeholderText": false,
+   "focusable": 42,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Produktionsplanung Arbeitsvorbereitung Dashboard Team Mein Arbeitsplatz Produktionsplanung Dienstag, 10.11.2026 · KW 46 · Früh + Spät, 75 h pro Woche × 80 % Nut"
+  },
+  "shot": "chrome-tablet-light-planung.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "tablet",
+  "theme": "light",
+  "page": "av",
+  "ms": 3594,
+  "log": [],
+  "m": {
+   "title": "Kratos Arbeitsvorbereitung",
+   "overflowX": false,
+   "scrollW": 768,
+   "buttons": 18,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "Was ist bereit, was fehlt noch? Die Masc",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Dringlichkeit",
+     "ratio": 1.12,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Für alle offenen Positionen ist die Arbe",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 14
+    },
+    {
+     "text": "„Muss bis“ ist der Tag, bis zu dem alles",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 12.5
+    }
+   ],
+   "lowContrastCount": 4,
+   "placeholderText": false,
+   "focusable": 20,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Produktionsplanung Arbeitsvorbereitung Dashboard Team Mein Arbeitsplatz Arbeitsvorbereitung Was ist bereit, was fehlt noch? Die Maschine weist die Planung zu. E"
+  },
+  "shot": "chrome-tablet-light-av.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "tablet",
+  "theme": "light",
+  "page": "dashboard",
+  "ms": 3599,
+  "log": [],
+  "m": {
+   "title": "Kratos Dashboard",
+   "overflowX": false,
+   "scrollW": 768,
+   "buttons": 14,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "Noch keine Auswertung",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Zählerstände eintragen",
+     "ratio": 1.35,
+     "need": 4.5,
+     "size": 14
+    },
+    {
+     "text": "Noch keine Auswertung. Für eine Woche we",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 14
+    }
+   ],
+   "lowContrastCount": 3,
+   "placeholderText": true,
+   "focusable": 15,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Produktionsplanung Arbeitsvorbereitung Dashboard Team Mein Arbeitsplatz Produktionsdashboard Noch keine Auswertung Keine Daten Zählerstände eintragen Noch keine"
+  },
+  "shot": "chrome-tablet-light-dashboard.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "tablet",
+  "theme": "light",
+  "page": "team",
+  "ms": 2634,
+  "log": [
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/3"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/2"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/11"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/5"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/14"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/10"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   }
+  ],
+  "m": {
+   "title": "Kratos Team",
+   "overflowX": false,
+   "scrollW": 768,
+   "buttons": 20,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "Wer arbeitet woran · Stand 19:11",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Läuft ohne bekannte Maschine: FA01070",
+     "ratio": 3.26,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "text": "Nichts gebucht",
+     "ratio": 3.03,
+     "need": 4.5,
+     "size": 14
+    },
+    {
+     "text": "140 Tage",
+     "ratio": 3.66,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "Läuft länger als geplant · seit 23.06., ",
+     "ratio": 3.66,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "Nino Posset",
+     "ratio": 2.24,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Alexander Barsukov",
+     "ratio": 2.24,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Thomas",
+     "ratio": 2.24,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Dardan Rama",
+     "ratio": 2.24,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Läuft",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "Da, nichts gebucht",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "Doppelt gestempelt",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 12.5
+    }
+   ],
+   "lowContrastCount": 14,
+   "placeholderText": false,
+   "focusable": 22,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Produktionsplanung Arbeitsvorbereitung Dashboard Team Mein Arbeitsplatz Team Wer arbeitet woran · Stand 19:11 Vollbild DMU 40 EVO Nichts zu tun DMU 50 Nichts zu"
+  },
+  "shot": "chrome-tablet-light-team.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "tablet",
+  "theme": "light",
+  "page": "platz",
+  "ms": 2602,
+  "log": [
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/2"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   }
+  ],
+  "m": {
+   "title": "Kratos Mein Arbeitsplatz",
+   "overflowX": false,
+   "scrollW": 768,
+   "buttons": 36,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "Angemeldet als Aurel Rama",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Läuft ohne bekannte Maschine: FA01070",
+     "ratio": 3.26,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "text": "Fräsen · FA01070 · A00958",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "140 Tage",
+     "ratio": 2.71,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "Läuft länger als geplant · seit 23.06., ",
+     "ratio": 2.71,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "To-do",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "text": "Fertigungsauftrag FA01307",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "seit 2 Tagen fällig",
+     "ratio": 3.76,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Bohrbild mit Zeichnung abgleichen",
+     "ratio": 2.24,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "Anruf",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "text": "Einkauf P00077",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "heute",
+     "ratio": 3.26,
+     "need": 4.5,
+     "size": 13
+    }
+   ],
+   "lowContrastCount": 27,
+   "placeholderText": false,
+   "focusable": 44,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Produktionsplanung Arbeitsvorbereitung Dashboard Team Mein Arbeitsplatz AR Mein Arbeitsplatz Angemeldet als Aurel Rama Abmelden DMU 40 EVO Nichts zu tun DMU 50 "
+  },
+  "shot": "chrome-tablet-light-platz.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "tablet",
+  "theme": "light",
+  "page": "hilfe",
+  "ms": 2636,
+  "log": [],
+  "m": {
+   "title": "Kratos Hilfe",
+   "overflowX": false,
+   "scrollW": 768,
+   "buttons": 13,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [],
+   "lowContrastCount": 0,
+   "placeholderText": false,
+   "focusable": 13,
+   "lang": "de",
+   "h1": 0,
+   "bodyText": "Produktionsplanung Arbeitsvorbereitung Dashboard Team Mein Arbeitsplatz"
+  },
+  "shot": "chrome-tablet-light-hilfe.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "tablet",
+  "theme": "light",
+  "page": "kiosk",
+  "ms": 2599,
+  "log": [],
+  "m": {
+   "title": "Kratos Kiosk",
+   "overflowX": false,
+   "scrollW": 768,
+   "buttons": 1,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "Einmal den Kiosk-Schlüssel eingeben. Er ",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    }
+   ],
+   "lowContrastCount": 1,
+   "placeholderText": false,
+   "focusable": 2,
+   "lang": "de",
+   "h1": 0,
+   "bodyText": "Kiosk freischalten Einmal den Kiosk-Schlüssel eingeben. Er bleibt auf diesem Gerät gespeichert. Freischalten"
+  },
+  "shot": "chrome-tablet-light-kiosk.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "mobil",
+  "theme": "dark",
+  "page": "planung",
+  "ms": 3300,
+  "log": [],
+  "m": {
+   "title": "Kratos Produktionsplanung",
+   "overflowX": false,
+   "scrollW": 375,
+   "buttons": 40,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 4,
+   "lowContrast": [
+    {
+     "text": "10",
+     "ratio": 4.49,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "So15",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 10.5
+    },
+    {
+     "text": "15",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "So22",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 10.5
+    },
+    {
+     "text": "22",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "Keine Aufträge",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 13
+    }
+   ],
+   "lowContrastCount": 6,
+   "placeholderText": false,
+   "focusable": 42,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Produktionsplanung Produktionsplanung Dienstag, 10.11.2026 · KW 46 · Früh + Spät, 75 h pro Woche × 80 % Nutzung Aus Excel importieren LIEFERTERMIN GEFÄHRDET 0 A"
+  },
+  "shot": "chrome-mobil-dark-planung.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "mobil",
+  "theme": "dark",
+  "page": "av",
+  "ms": 4013,
+  "log": [],
+  "m": {
+   "title": "Kratos Arbeitsvorbereitung",
+   "overflowX": false,
+   "scrollW": 375,
+   "buttons": 18,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [],
+   "lowContrastCount": 0,
+   "placeholderText": false,
+   "focusable": 20,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Arbeitsvorbereitung Arbeitsvorbereitung Was ist bereit, was fehlt noch? Die Maschine weist die Planung zu. Es fehlt etwas0 Startet in 7 Tagen0 Alle offenen0 Zus"
+  },
+  "shot": "chrome-mobil-dark-av.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "mobil",
+  "theme": "dark",
+  "page": "dashboard",
+  "ms": 3993,
+  "log": [],
+  "m": {
+   "title": "Kratos Dashboard",
+   "overflowX": false,
+   "scrollW": 375,
+   "buttons": 14,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [],
+   "lowContrastCount": 0,
+   "placeholderText": true,
+   "focusable": 15,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Dashboard Produktionsdashboard Noch keine Auswertung Keine Daten Zählerstände eintragen Noch keine Auswertung. Für eine Woche werden zwei aufeinanderfolgende Ab"
+  },
+  "shot": "chrome-mobil-dark-dashboard.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "mobil",
+  "theme": "dark",
+  "page": "team",
+  "ms": 3000,
+  "log": [
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/3"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/2"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/11"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/5"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/14"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/10"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   }
+  ],
+  "m": {
+   "title": "Kratos Team",
+   "overflowX": false,
+   "scrollW": 375,
+   "buttons": 19,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "Nichts gebucht",
+     "ratio": 4.01,
+     "need": 4.5,
+     "size": 14
+    },
+    {
+     "text": "Nino Posset",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Alexander Barsukov",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Thomas",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Dardan Rama",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 19
+    }
+   ],
+   "lowContrastCount": 5,
+   "placeholderText": false,
+   "focusable": 21,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Team Team Wer arbeitet woran · Stand 19:12 Vollbild DMU 40 EVO Nichts zu tun DMU 50 Nichts zu tun M1 Nichts zu tun H800U Nichts zu tun Läuft ohne bekannte Masch"
+  },
+  "shot": "chrome-mobil-dark-team.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "mobil",
+  "theme": "dark",
+  "page": "platz",
+  "ms": 3262,
+  "log": [
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/2"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   }
+  ],
+  "m": {
+   "title": "Kratos Mein Arbeitsplatz",
+   "overflowX": false,
+   "scrollW": 375,
+   "buttons": 29,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "Bohrbild mit Zeichnung abgleichen",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "AV, QS, Instandhaltung, Unterbrechung",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "text": "Anwesend, aber nirgends gebucht",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "text": "zuletzt 09.11., 17:10",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "zuletzt 23.06., 20:10",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "Stand 19:12 · Zeiten aus Odoo, Woche ab ",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12
+    }
+   ],
+   "lowContrastCount": 6,
+   "placeholderText": false,
+   "focusable": 37,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Mein Arbeitsplatz AR Mein Arbeitsplatz Angemeldet als Aurel Rama Abmelden DMU 40 EVO Nichts zu tun DMU 50 Nichts zu tun M1 Nichts zu tun H800U Nichts zu tun Läu"
+  },
+  "shot": "chrome-mobil-dark-platz.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "mobil",
+  "theme": "dark",
+  "page": "hilfe",
+  "ms": 2917,
+  "log": [],
+  "m": {
+   "title": "Kratos Hilfe",
+   "overflowX": false,
+   "scrollW": 375,
+   "buttons": 13,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [],
+   "lowContrastCount": 0,
+   "placeholderText": false,
+   "focusable": 13,
+   "lang": "de",
+   "h1": 0,
+   "bodyText": ""
+  },
+  "shot": "chrome-mobil-dark-hilfe.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "mobil",
+  "theme": "dark",
+  "page": "kiosk",
+  "ms": 2914,
+  "log": [],
+  "m": {
+   "title": "Kratos Kiosk",
+   "overflowX": false,
+   "scrollW": 375,
+   "buttons": 1,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [],
+   "lowContrastCount": 0,
+   "placeholderText": false,
+   "focusable": 2,
+   "lang": "de",
+   "h1": 0,
+   "bodyText": "Kiosk freischalten Einmal den Kiosk-Schlüssel eingeben. Er bleibt auf diesem Gerät gespeichert. Freischalten"
+  },
+  "shot": "chrome-mobil-dark-kiosk.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "mobil",
+  "theme": "light",
+  "page": "planung",
+  "ms": 2592,
+  "log": [],
+  "m": {
+   "title": "Kratos Produktionsplanung",
+   "overflowX": false,
+   "scrollW": 375,
+   "buttons": 40,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 4,
+   "lowContrast": [
+    {
+     "text": "Dienstag, 10.11.2026 · KW 46 · Früh + Sp",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Liefertermin gefährdet",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 11
+    },
+    {
+     "text": "0 Aufträge",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "Noch keine Maschine",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 11
+    },
+    {
+     "text": "0 Positionen",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "Starten bald, nicht bereit",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 11
+    },
+    {
+     "text": "Nächste freie Maschine",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 11
+    },
+    {
+     "text": "Aufträge0",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 14
+    },
+    {
+     "text": "Einstellungen",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 14
+    },
+    {
+     "text": "Wochen",
+     "ratio": 1.12,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "2 Wochen",
+     "ratio": 1.12,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Mo09",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 10.5
+    }
+   ],
+   "lowContrastCount": 50,
+   "placeholderText": false,
+   "focusable": 42,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Produktionsplanung Produktionsplanung Dienstag, 10.11.2026 · KW 46 · Früh + Spät, 75 h pro Woche × 80 % Nutzung Aus Excel importieren LIEFERTERMIN GEFÄHRDET 0 A"
+  },
+  "shot": "chrome-mobil-light-planung.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "mobil",
+  "theme": "light",
+  "page": "av",
+  "ms": 3577,
+  "log": [],
+  "m": {
+   "title": "Kratos Arbeitsvorbereitung",
+   "overflowX": false,
+   "scrollW": 375,
+   "buttons": 18,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "Was ist bereit, was fehlt noch? Die Masc",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Dringlichkeit",
+     "ratio": 1.12,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Für alle offenen Positionen ist die Arbe",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 14
+    },
+    {
+     "text": "„Muss bis“ ist der Tag, bis zu dem alles",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 12.5
+    }
+   ],
+   "lowContrastCount": 4,
+   "placeholderText": false,
+   "focusable": 20,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Arbeitsvorbereitung Arbeitsvorbereitung Was ist bereit, was fehlt noch? Die Maschine weist die Planung zu. Es fehlt etwas0 Startet in 7 Tagen0 Alle offenen0 Zus"
+  },
+  "shot": "chrome-mobil-light-av.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "mobil",
+  "theme": "light",
+  "page": "dashboard",
+  "ms": 3599,
+  "log": [],
+  "m": {
+   "title": "Kratos Dashboard",
+   "overflowX": false,
+   "scrollW": 375,
+   "buttons": 14,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "Noch keine Auswertung",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Zählerstände eintragen",
+     "ratio": 1.35,
+     "need": 4.5,
+     "size": 14
+    },
+    {
+     "text": "Noch keine Auswertung. Für eine Woche we",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 14
+    }
+   ],
+   "lowContrastCount": 3,
+   "placeholderText": true,
+   "focusable": 15,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Dashboard Produktionsdashboard Noch keine Auswertung Keine Daten Zählerstände eintragen Noch keine Auswertung. Für eine Woche werden zwei aufeinanderfolgende Ab"
+  },
+  "shot": "chrome-mobil-light-dashboard.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "mobil",
+  "theme": "light",
+  "page": "team",
+  "ms": 2631,
+  "log": [
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/3"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/2"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/11"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/5"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/14"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/10"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   }
+  ],
+  "m": {
+   "title": "Kratos Team",
+   "overflowX": false,
+   "scrollW": 375,
+   "buttons": 19,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "Wer arbeitet woran · Stand 19:12",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Läuft ohne bekannte Maschine: FA01070",
+     "ratio": 3.26,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "text": "Nichts gebucht",
+     "ratio": 3.03,
+     "need": 4.5,
+     "size": 14
+    },
+    {
+     "text": "140 Tage",
+     "ratio": 3.66,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "Läuft länger als geplant · seit 23.06., ",
+     "ratio": 3.66,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "Nino Posset",
+     "ratio": 2.24,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Alexander Barsukov",
+     "ratio": 2.24,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Thomas",
+     "ratio": 2.24,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Dardan Rama",
+     "ratio": 2.24,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Läuft",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "Da, nichts gebucht",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "Doppelt gestempelt",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 12.5
+    }
+   ],
+   "lowContrastCount": 14,
+   "placeholderText": false,
+   "focusable": 21,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Team Team Wer arbeitet woran · Stand 19:12 Vollbild DMU 40 EVO Nichts zu tun DMU 50 Nichts zu tun M1 Nichts zu tun H800U Nichts zu tun Läuft ohne bekannte Masch"
+  },
+  "shot": "chrome-mobil-light-team.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "mobil",
+  "theme": "light",
+  "page": "platz",
+  "ms": 2643,
+  "log": [
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/2"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   }
+  ],
+  "m": {
+   "title": "Kratos Mein Arbeitsplatz",
+   "overflowX": false,
+   "scrollW": 375,
+   "buttons": 29,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "Angemeldet als Aurel Rama",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Läuft ohne bekannte Maschine: FA01070",
+     "ratio": 3.26,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "text": "Fräsen · FA01070 · A00958",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "140 Tage",
+     "ratio": 2.71,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "Läuft länger als geplant · seit 23.06., ",
+     "ratio": 2.71,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "To-do",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "text": "Fertigungsauftrag FA01307",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "seit 2 Tagen fällig",
+     "ratio": 3.76,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "Bohrbild mit Zeichnung abgleichen",
+     "ratio": 2.24,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "Anruf",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "text": "Einkauf P00077",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "text": "heute",
+     "ratio": 3.26,
+     "need": 4.5,
+     "size": 13
+    }
+   ],
+   "lowContrastCount": 27,
+   "placeholderText": false,
+   "focusable": 37,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Mein Arbeitsplatz AR Mein Arbeitsplatz Angemeldet als Aurel Rama Abmelden DMU 40 EVO Nichts zu tun DMU 50 Nichts zu tun M1 Nichts zu tun H800U Nichts zu tun Läu"
+  },
+  "shot": "chrome-mobil-light-platz.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "mobil",
+  "theme": "light",
+  "page": "hilfe",
+  "ms": 2657,
+  "log": [],
+  "m": {
+   "title": "Kratos Hilfe",
+   "overflowX": false,
+   "scrollW": 375,
+   "buttons": 13,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [],
+   "lowContrastCount": 0,
+   "placeholderText": false,
+   "focusable": 13,
+   "lang": "de",
+   "h1": 0,
+   "bodyText": ""
+  },
+  "shot": "chrome-mobil-light-hilfe.png"
+ },
+ {
+  "browser": "chrome",
+  "view": "mobil",
+  "theme": "light",
+  "page": "kiosk",
+  "ms": 2579,
+  "log": [],
+  "m": {
+   "title": "Kratos Kiosk",
+   "overflowX": false,
+   "scrollW": 375,
+   "buttons": 1,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "Einmal den Kiosk-Schlüssel eingeben. Er ",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 13
+    }
+   ],
+   "lowContrastCount": 1,
+   "placeholderText": false,
+   "focusable": 2,
+   "lang": "de",
+   "h1": 0,
+   "bodyText": "Kiosk freischalten Einmal den Kiosk-Schlüssel eingeben. Er bleibt auf diesem Gerät gespeichert. Freischalten"
+  },
+  "shot": "chrome-mobil-light-kiosk.png"
+ },
+ {
+  "browser": "edge",
+  "view": "desktop",
+  "theme": "dark",
+  "page": "planung",
+  "ms": 3707,
+  "log": [],
+  "m": {
+   "title": "Kratos Produktionsplanung",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 41,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 4,
+   "lowContrast": [
+    {
+     "text": "10",
+     "ratio": 4.49,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "So15",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 10.5
+    },
+    {
+     "text": "15",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "So22",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 10.5
+    },
+    {
+     "text": "22",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "text": "Keine Aufträge",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 13
+    }
+   ],
+   "lowContrastCount": 6,
+   "placeholderText": false,
+   "focusable": 43,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Produktionsplanung Dienstag, 10.11.2026 · KW 46 · Früh + Spät, 75 h pro Woche × 80 % Nutzung Aus Excel importieren LIEFERTERMIN GEFÄHRDET 0 Aufträge NOCH KEINE "
+  },
+  "shot": "edge-desktop-dark-planung.png"
+ },
+ {
+  "browser": "edge",
+  "view": "desktop",
+  "theme": "dark",
+  "page": "av",
+  "ms": 4207,
+  "log": [],
+  "m": {
+   "title": "Kratos Arbeitsvorbereitung",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 19,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [],
+   "lowContrastCount": 0,
+   "placeholderText": false,
+   "focusable": 21,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Arbeitsvorbereitung Was ist bereit, was fehlt noch? Die Maschine weist die Planung zu. Es fehlt etwas0 Startet in 7 Tagen0 Alle offenen0 Zuständig: alle Zuständ"
+  },
+  "shot": "edge-desktop-dark-av.png"
+ },
+ {
+  "browser": "edge",
+  "view": "desktop",
+  "theme": "dark",
+  "page": "dashboard",
+  "ms": 4084,
+  "log": [],
+  "m": {
+   "title": "Kratos Dashboard",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 15,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [],
+   "lowContrastCount": 0,
+   "placeholderText": true,
+   "focusable": 16,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Produktionsdashboard Noch keine Auswertung Keine Daten Zählerstände eintragen Noch keine Auswertung. Für eine Woche werden zwei aufeinanderfolgende Ablesungen b"
+  },
+  "shot": "edge-desktop-dark-dashboard.png"
+ },
+ {
+  "browser": "edge",
+  "view": "desktop",
+  "theme": "dark",
+  "page": "team",
+  "ms": 3057,
+  "log": [
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/3"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/2"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/11"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/5"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/14"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   },
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/10"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   }
+  ],
+  "m": {
+   "title": "Kratos Team",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 21,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "Nichts gebucht",
+     "ratio": 4.01,
+     "need": 4.5,
+     "size": 14
+    },
+    {
+     "text": "Nino Posset",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Alexander Barsukov",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Thomas",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 19
+    },
+    {
+     "text": "Dardan Rama",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 19
+    }
+   ],
+   "lowContrastCount": 5,
+   "placeholderText": false,
+   "focusable": 23,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "Team Wer arbeitet woran · Stand 19:13 Vollbild DMU 40 EVO Nichts zu tun DMU 50 Nichts zu tun M1 Nichts zu tun H800U Nichts zu tun Läuft ohne bekannte Maschine: "
+  },
+  "shot": "edge-desktop-dark-team.png"
+ },
+ {
+  "browser": "edge",
+  "view": "desktop",
+  "theme": "dark",
+  "page": "platz",
+  "ms": 4809,
+  "log": [
+   {
+    "t": "http-404",
+    "msg": "GET /api/bde/photo/2"
+   },
+   {
+    "t": "console-error",
+    "msg": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   }
+  ],
+  "m": {
+   "title": "Kratos Mein Arbeitsplatz",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 23,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [
+    {
+     "text": "AV, QS, Instandhaltung, Unterbrechung",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "text": "Anwesend, aber nirgends gebucht",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "text": "zuletzt 09.11., 17:10",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "zuletzt 23.06., 20:10",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12.5
+    },
+    {
+     "text": "Stand 19:13 · Zeiten aus Odoo, Woche ab ",
+     "ratio": 4.45,
+     "need": 4.5,
+     "size": 12
+    }
+   ],
+   "lowContrastCount": 5,
+   "placeholderText": false,
+   "focusable": 27,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "AR Mein Arbeitsplatz Angemeldet als Aurel Rama Mehr Abmelden Keine Zeit läuft Wechseln Weiter Stopp Fräsen · FA01070 · A00958 140 Tage Laufzeiten Beenden Läuft "
+  },
+  "shot": "edge-desktop-dark-platz.png"
+ },
+ {
+  "browser": "edge",
+  "view": "desktop",
+  "theme": "dark",
+  "page": "hilfe",
+  "ms": 3175,
+  "log": [
+   {
+    "t": "requestfailed",
+    "msg": "/anleitung/?embed=1 net::ERR_ABORTED"
+   }
+  ],
+  "m": {
+   "title": "Kratos Hilfe",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 14,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [],
+   "lowContrastCount": 0,
+   "placeholderText": false,
+   "focusable": 14,
+   "lang": "de",
+   "h1": 0,
+   "bodyText": ""
+  },
+  "shot": "edge-desktop-dark-hilfe.png"
+ },
+ {
+  "browser": "edge",
+  "view": "desktop",
+  "theme": "dark",
+  "page": "kiosk",
+  "ms": 3479,
+  "log": [],
+  "m": {
+   "title": "Kratos Kiosk",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 1,
+   "noName": [],
+   "noLabel": [],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [],
+   "lowContrastCount": 0,
+   "placeholderText": false,
+   "focusable": 2,
+   "lang": "de",
+   "h1": 0,
+   "bodyText": "Kiosk freischalten Einmal den Kiosk-Schlüssel eingeben. Er bleibt auf diesem Gerät gespeichert. Freischalten"
+  },
+  "shot": "edge-desktop-dark-kiosk.png"
+ }
+]

@@ -1,0 +1,42 @@
+[
+ {
+  "name": "1 Stempeln: Wechseln → Suchen → Arbeitsgang starten → Stopp",
+  "ok": false,
+  "info": "Element nicht gefunden: \"Wechseln\"; sichtbar: Produktion planung | Arbeit vorbereitung | Da hboard | Team | Mein Arbeit platz | Suchen | Hinwei e | Hilfe | Feedback | Daten icherung | Hell | A i tent "
+ },
+ {
+  "name": "2 To-do anlegen, abhaken; Notiz anlegen, löschen",
+  "ok": true,
+  "info": "To-do erschien: true, abgehakt: true, Notiz da: true, Fehler: keine"
+ },
+ {
+  "name": "3 Aufgabe vergeben (Dialog) an Kollegen",
+  "ok": true,
+  "info": "Knopf ohne Pflichtangaben gesperrt: true, Bestätigung sichtbar: true, Fehler: GET /api/bde/photo/3; Failed to load resource: the server responded with a status of 404 (Not Found); GET /api/bde/photo/11; Failed to load resource: the server responded with a status of 404 (Not Found); GET /api/bde/photo/1; Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "name": "4 Feedback senden (Knopf im Menü)",
+  "ok": false,
+  "info": "Element nicht gefunden: \"Senden\"; sichtbar: Produktion planung | Arbeit vorbereitung | Da hboard | Team | Mein Arbeit platz | Suchen | Hinwei e | Hilfe | Feedback | Daten icherung | Hell | A i tent | "
+ },
+ {
+  "name": "5 Planung: Karte öffnen, Seitenleiste, Suche",
+  "ok": true,
+  "info": "Karten 0, Fehler: keine"
+ },
+ {
+  "name": "6 Browser-Zurück und Neuladen mitten im Ablauf",
+  "ok": true,
+  "info": "nach Zurück: #platz | Kratos Mein Arbeitsplatz; nach Neuladen: #platz | Kratos Mein Arbeitsplatz"
+ },
+ {
+  "name": "7 Abgelaufene Sitzung (Cookie gelöscht)",
+  "ok": true,
+  "info": "Mein Arbeitsplatz Wer bist du? FH Frank Häckl AR Aurel Rama NP Nino Posset AB Alexander Barsukov T Thomas DR Dardan Rama AM Alexander Meimeteas"
+ },
+ {
+  "name": "8 Offline: Planung weiter lesbar?",
+  "ok": true,
+  "info": "Produktionsplanung Dienstag, 10.11.2026 · KW 46 · Früh + Spät, 75 h pro Woche × 80 % Nutzung Aus Excel importieren LIEFERTERMIN GEFÄHRDET 0 Aufträge NOCH KEINE "
+ }
+]

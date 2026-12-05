@@ -1,0 +1,108 @@
+[
+ {
+  "view": "desktop",
+  "step": "Login-Seite",
+  "url": "http://localhost:3071/login?next=%2F",
+  "measure": {
+   "title": "Anmelden · Kratos Produktion",
+   "overflowX": false,
+   "scrollW": 1280,
+   "buttons": 1,
+   "noName": [],
+   "noLabel": [
+    "<input class=\"user\" type=\"text\" name=\"username\" value=\"kratos\" autocomplete=\"username\" tabindex=\"-1\" aria-hidden=\"true\">"
+   ],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [],
+   "lowContrastCount": 0,
+   "placeholderText": false,
+   "focusable": 4,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "PRODUKTION Anmelden Kratos Precision GmbH"
+  },
+  "log": []
+ },
+ {
+  "view": "desktop",
+  "step": "falsches Passwort",
+  "text": "PRODUKTION Das Passwort stimmt nicht. Anmelden Kratos Precision GmbH",
+  "url": "http://localhost:3071/login?fehler=1&next=%2F"
+ },
+ {
+  "view": "desktop",
+  "step": "Adresse /gibt-es-nicht",
+  "status": 200,
+  "text": "PRODUKTION Anmelden Kratos Precision GmbH",
+  "url": "http://localhost:3071/login?next=%2Fgibt-es-nicht"
+ },
+ {
+  "view": "desktop",
+  "step": "Adresse /api/gibt-es-nicht",
+  "status": 200,
+  "text": "PRODUKTION Anmelden Kratos Precision GmbH",
+  "url": "http://localhost:3071/login?next=%2Fapi%2Fgibt-es-nicht"
+ },
+ {
+  "view": "desktop",
+  "step": "Adresse /#unbekannt",
+  "status": 200,
+  "text": "PRODUKTION Anmelden Kratos Precision GmbH",
+  "url": "http://localhost:3071/login?next=%2F#unbekannt"
+ },
+ {
+  "view": "mobil",
+  "step": "Login-Seite",
+  "url": "http://localhost:3071/login?next=%2F",
+  "measure": {
+   "title": "Anmelden · Kratos Produktion",
+   "overflowX": true,
+   "scrollW": 529,
+   "buttons": 1,
+   "noName": [],
+   "noLabel": [
+    "<input class=\"user\" type=\"text\" name=\"username\" value=\"kratos\" autocomplete=\"username\" tabindex=\"-1\" aria-hidden=\"true\">"
+   ],
+   "noAlt": [],
+   "deadLinks": [],
+   "smallTargets": 0,
+   "lowContrast": [],
+   "lowContrastCount": 0,
+   "placeholderText": false,
+   "focusable": 4,
+   "lang": "de",
+   "h1": 1,
+   "bodyText": "PRODUKTION Anmelden Kratos Precision GmbH"
+  },
+  "log": []
+ },
+ {
+  "view": "mobil",
+  "step": "falsches Passwort",
+  "text": "PRODUKTION Das Passwort stimmt nicht. Anmelden Kratos Precision GmbH",
+  "url": "http://localhost:3071/login?fehler=1&next=%2F"
+ },
+ {
+  "view": "mobil",
+  "step": "Adresse /gibt-es-nicht",
+  "status": 200,
+  "text": "PRODUKTION Anmelden Kratos Precision GmbH",
+  "url": "http://localhost:3071/login?next=%2Fgibt-es-nicht"
+ },
+ {
+  "view": "mobil",
+  "step": "Adresse /api/gibt-es-nicht",
+  "status": 200,
+  "text": "PRODUKTION Anmelden Kratos Precision GmbH",
+  "url": "http://localhost:3071/login?next=%2Fapi%2Fgibt-es-nicht"
+ },
+ {
+  "view": "mobil",
+  "step": "Adresse /#unbekannt",
+  "status": 200,
+  "text": "PRODUKTION Anmelden Kratos Precision GmbH",
+  "url": "http://localhost:3071/login?next=%2F#unbekannt"
+ }
+]

@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Design-Entwurf 2 Kratos Produktion</title>
+<link rel="stylesheet" href="fonts/space-grotesk/300.css"><link rel="stylesheet" href="fonts/space-grotesk/400.css"><link rel="stylesheet" href="fonts/space-grotesk/500.css"><link rel="stylesheet" href="fonts/space-grotesk/600.css"><link rel="stylesheet" href="fonts/space-grotesk/700.css">
+<link rel="stylesheet" href="fonts/jetbrains-mono/400.css"><link rel="stylesheet" href="fonts/jetbrains-mono/500.css">
+<style>
+/* Entwurf 2: nach den Vorlagen (Leitstand-Look): Höhenlinien-Hintergrund, Glasflächen mit Eckklammern, farbiges Assistentenfeld mit Drahtgitter, Icon-Leiste, Info-Pillen. Statusfarben bleiben Grün/Gelb/Rot. */
+:root { --ok: #3BD07F; --warn: #F4C03A; --bad: #FF6B76; --dmu: #6AA0FF; --dmu50: #35C4D6; --m1: #FFB23E; --pos: #FF7A86; --qs: #3BD07F; --ext: #93A0AF;
+  --ink: #F1F4F2; --muted: #A3ADA8; --faint: #77817C; --f: "Space Grotesk", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+body[data-v="A"] { --bg: #07080A; --accent: #FF5A64; --accent2: #E5323B; --on: #fff; --ai1: #FF7C83; --ai2: #A8222C; --ai3: #170A0C; --tint: 255,255,255; --topo: 255,255,255; --glow: rgba(229,50,59,.18); }
+body[data-v="B"] { --bg: #050806; --accent: #9DF28C; --accent2: #45CC66; --on: #06180B; --ai1: #A5F59A; --ai2: #2E8A46; --ai3: #071409; --tint: 235,255,240; --topo: 220,255,230; --glow: rgba(120,230,120,.14); }
+body[data-v="C"] { --bg: #34363F; --accent: #C9F46A; --accent2: #8CCB2E; --on: #121A04; --ai1: #D4F77F; --ai2: #5A7A1E; --ai3: #232714; --tint: 255,255,255; --topo: 255,255,255; --glow: rgba(200,244,106,.10); --muted: #B4B8C2; --faint: #878B97; }
+* { box-sizing: border-box; } html, body { margin: 0; }
+body { width: 1440px; height: var(--H, 900px); overflow: hidden; position: relative; color: var(--ink); font: 400 14px/1.45 var(--f); -webkit-font-smoothing: antialiased; background: var(--bg); }
+body[data-v="C"] { background: radial-gradient(900px 600px at 20% 0%, #4a4c58, #34363F 60%, #2b2d35); }
+.topo { position: absolute; inset: 0; z-index: 0; opacity: 1; } .topo svg { width: 100%; height: 100%; }
+.vig { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(1100px 700px at 50% 40%, transparent 40%, rgba(0,0,0,.55)), radial-gradient(700px 400px at 10% 0%, var(--glow), transparent 70%); }
+.app { position: relative; z-index: 1; display: grid; grid-template-columns: 74px minmax(0, 1fr) 312px; gap: 18px; padding: 20px; height: var(--H, 900px); }
+.glass { position: relative; border-radius: 22px; border: 1px solid rgba(var(--tint), .10); background: linear-gradient(150deg, rgba(var(--tint), .10) 0%, rgba(var(--tint), .035) 45%, rgba(var(--tint), .02) 100%); box-shadow: 0 14px 44px rgba(0,0,0,.40), inset 0 1px 0 rgba(var(--tint), .09); backdrop-filter: blur(20px); }
+body[data-v="C"] .glass { background: linear-gradient(150deg, rgba(255,255,255,.13), rgba(255,255,255,.05) 50%, rgba(255,255,255,.03)); border-color: rgba(255,255,255,.14); }
+.lbl { font: 500 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+svg.i { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.hud::after { content: ""; position: absolute; inset: 7px; pointer-events: none; --b: var(--accent); background-image: linear-gradient(var(--b), var(--b)), linear-gradient(var(--b), var(--b)), linear-gradient(var(--b), var(--b)), linear-gradient(var(--b), var(--b)), linear-gradient(var(--b), var(--b)), linear-gradient(var(--b), var(--b)), linear-gradient(var(--b), var(--b)), linear-gradient(var(--b), var(--b));
+  background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%; background-size: 14px 1.6px, 1.6px 14px, 14px 1.6px, 1.6px 14px, 14px 1.6px, 1.6px 14px, 14px 1.6px, 1.6px 14px; background-repeat: no-repeat; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--ok)); box-shadow: 0 0 10px var(--c, var(--ok)); flex: none; } .dot.warn { --c: var(--warn); } .dot.bad { --c: var(--bad); } .dot.off { --c: #4F5961; box-shadow: none; }
+
+/* Icon-Leiste */
+.rail { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 0; border-radius: 26px; }
+.logo { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; background: linear-gradient(145deg, var(--accent), var(--accent2)); color: var(--on); font: 700 22px var(--f); box-shadow: 0 8px 26px color-mix(in srgb, var(--accent2) 55%, transparent); margin-bottom: 8px; }
+.rb { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; color: var(--muted); background: rgba(var(--tint), .05); border: 1px solid rgba(var(--tint), .08); position: relative; }
+.rb.on { color: var(--on); background: linear-gradient(145deg, var(--accent), var(--accent2)); border-color: transparent; box-shadow: 0 8px 24px color-mix(in srgb, var(--accent2) 50%, transparent); }
+.rb .n { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--bad); color: #2a0509; font: 600 10px/18px var(--mono); text-align: center; }
+.rail .sp { flex: 1; }
+
+/* Hauptfläche */
+.main { min-width: 0; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+.tb { display: flex; align-items: center; gap: 10px; }
+.tp { display: inline-flex; flex-direction: column; justify-content: center; gap: 1px; padding: 7px 16px; border-radius: 16px; background: rgba(var(--tint), .06); border: 1px solid rgba(var(--tint), .10); backdrop-filter: blur(14px); }
+.tp b { font: 500 13.5px var(--mono); letter-spacing: .01em; }
+.tb .sp { flex: 1; }
+.ib { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--tint), .06); border: 1px solid rgba(var(--tint), .10); position: relative; color: var(--ink); }
+.ib i { position: absolute; top: 9px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.avt { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font: 600 14px var(--f); background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 60%, #20242a), color-mix(in srgb, var(--accent2) 30%, #101216)); border: 1px solid rgba(var(--tint), .2); }
+.title { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+h1 { margin: 0; font: 600 34px/1.05 var(--f); letter-spacing: -.01em; } h1 em { font-style: normal; font-weight: 300; color: var(--muted); }
+.phase { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px; font: 500 12px var(--mono); color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent); }
+.acts { display: flex; gap: 10px; align-items: center; } .acts .phase { white-space: nowrap; }
+.act { display: inline-flex; align-items: center; gap: 9px; padding: 10px 18px; border-radius: 999px; background: rgba(var(--tint), .07); border: 1px solid rgba(var(--tint), .13); font: 500 13.5px var(--f); }
+.act.cta { background: linear-gradient(145deg, var(--accent), var(--accent2)); color: var(--on); border-color: transparent; font-weight: 600; box-shadow: 0 8px 26px color-mix(in srgb, var(--accent2) 50%, transparent); }
+.act.stop { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+
+/* Kennzahlen */
+.kp { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; } .kp.p { grid-template-columns: 1fr 1fr 1fr 1.55fr; }
+.kc { padding: 14px 18px 14px; min-height: 96px; } .kc .l2 { color: var(--muted); font: 400 11px var(--mono); margin-top: 5px; letter-spacing: .02em; }
+.kc .lbl { letter-spacing: .08em; font-size: 10px; white-space: nowrap; } .kc .big { font: 300 38px/1 var(--f); margin-top: 8px; white-space: nowrap; } .kc .big small { font: 500 12.5px var(--mono); color: var(--muted); margin-left: 8px; letter-spacing: .02em; }
+.kc .ln { display: flex; align-items: center; gap: 8px; }
+
+/* Zeitstrahl */
+.tabs { display: flex; align-items: center; gap: 8px; }
+.tabs .t { padding: 8px 16px; border-radius: 999px; color: var(--muted); font: 500 13px var(--f); } .tabs .t.on { color: var(--ink); background: rgba(var(--tint), .09); border: 1px solid rgba(var(--tint), .13); }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(var(--tint), .06); border: 1px solid rgba(var(--tint), .10); } .seg b { font: 500 12px var(--mono); padding: 6px 12px; border-radius: 999px; color: var(--muted); white-space: nowrap; } .seg b.on { background: linear-gradient(145deg, var(--accent), var(--accent2)); color: var(--on); font-weight: 600; }
+.tl { flex: 1; min-height: 0; display: grid; grid-template-columns: 196px minmax(0, 1fr); overflow: hidden; }
+.tl .names { border-right: 1px solid rgba(var(--tint), .08); } .tl .hd { height: 54px; border-bottom: 1px solid rgba(var(--tint), .08); }
+.rowL { height: var(--R, 76px); display: flex; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid rgba(var(--tint), .06); }
+.rowL img { width: 44px; height: 44px; border-radius: 14px; object-fit: cover; box-shadow: 0 0 0 1px rgba(var(--tint), .16), 0 8px 18px rgba(0,0,0,.5); }
+.rowL .ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 40%, transparent); }
+.rowL b { font: 600 12.5px/1.1 var(--f); letter-spacing: .02em; display: block; white-space: nowrap; } .rowL small { color: var(--muted); font: 400 11px var(--mono); white-space: nowrap; }
+.lamp { display: flex; flex-direction: column; gap: 3px; padding: 4px 3px; border-radius: 6px; background: #05070a; box-shadow: inset 0 0 0 1px rgba(var(--tint), .14); } .lamp i { width: 8px; height: 8px; border-radius: 50%; background: #2a2f36; }
+.lamp i.r.on { background: var(--bad); box-shadow: 0 0 9px var(--bad); } .lamp i.y.on { background: var(--warn); box-shadow: 0 0 9px var(--warn); } .lamp i.g.on { background: var(--ok); box-shadow: 0 0 9px var(--ok); }
+.grid { position: relative; overflow: hidden; }
+.days { display: grid; grid-template-columns: repeat(14, 1fr); height: 54px; border-bottom: 1px solid rgba(var(--tint), .08); }
+.days div { text-align: center; padding-top: 8px; color: var(--muted); font: 500 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; border-left: 1px solid rgba(var(--tint), .05); } .days div b { display: block; font: 500 15px var(--mono); color: var(--ink); letter-spacing: 0; margin-top: 3px; }
+.days div.we, .days div.we b { color: var(--faint); } .days div.today b { color: var(--accent); } .td { background: linear-gradient(145deg, var(--accent), var(--accent2)); color: var(--on); padding: 1px 7px; border-radius: 6px; font-weight: 700; letter-spacing: .08em; }
+.cols { position: absolute; inset: 54px 0 0 0; display: grid; grid-template-columns: repeat(14, 1fr); pointer-events: none; } .cols div { border-left: 1px solid rgba(var(--tint), .05); } .cols div.we { background: repeating-linear-gradient(135deg, rgba(var(--tint), .05) 0 6px, transparent 6px 12px); }
+.rows { position: absolute; inset: 54px 0 0 0; } .line { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: linear-gradient(var(--accent), transparent); box-shadow: 0 0 14px var(--accent); z-index: 4; }
+.bar { position: absolute; height: 44px; border-radius: 14px; padding: 5px 10px; overflow: hidden; color: #fff; z-index: 2; background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 30%, #0a0d10)); box-shadow: 0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.3); }
+.bar b { font: 600 12.5px/1.1 var(--f); display: block; white-space: nowrap; } .bar small { font: 400 10.5px var(--mono); opacity: .92; white-space: nowrap; }
+.bar.late { box-shadow: 0 0 0 1.5px var(--bad), 0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.3); }
+.bar.wait { background: repeating-linear-gradient(135deg, rgba(var(--tint), .09) 0 6px, rgba(var(--tint), .03) 6px 12px); box-shadow: inset 0 0 0 1px rgba(var(--tint), .24); color: var(--muted); }
+.bar.ext { height: 34px; padding: 2px 10px; background: linear-gradient(135deg, color-mix(in srgb, var(--ok) 26%, transparent), color-mix(in srgb, var(--ok) 6%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 55%, transparent); } .bar.ext b, .bar.ext small { display: inline; } .bar.ext small { margin-left: 8px; }
+.bar .fl { position: absolute; right: 7px; top: 6px; font: 600 10px var(--mono); background: var(--bad); color: #2a0509; padding: 1px 6px; border-radius: 6px; } .bar .pg { position: absolute; left: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.8); border-radius: 0 3px 3px 0; }
+.dl { position: absolute; height: 14px; z-index: 3; display: flex; font: 500 10.5px var(--mono); } .dl::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 1.4px; background: var(--c); opacity: .8; } .dl span { position: relative; margin-left: auto; padding: 0 6px; border-radius: 6px; background: rgba(6,8,10,.92); color: var(--c); white-space: nowrap; } .dl i { position: absolute; right: -4px; top: 3px; width: 9px; height: 9px; background: var(--c); transform: rotate(45deg); }
+
+/* Rechte Seite */
+.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; min-height: 0; }
+.ai { padding: 16px; border-radius: 24px; background: linear-gradient(160deg, var(--ai1) 0%, var(--ai2) 55%, var(--ai3) 115%); border: 1px solid rgba(255,255,255,.22); box-shadow: 0 16px 50px color-mix(in srgb, var(--ai2) 50%, transparent), inset 0 1px 0 rgba(255,255,255,.35); color: #fff; position: relative; overflow: hidden; }
+body[data-v="B"] .ai, body[data-v="C"] .ai { color: #06140a; } body[data-v="C"] .ai { color: #151c05; }
+.ai .hdr { display: flex; align-items: center; gap: 8px; font: 600 11.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.ai .hdr .sp { flex: 1; } .ai .hdr .ib { width: 32px; height: 32px; background: rgba(0,0,0,.22); border-color: rgba(255,255,255,.25); color: inherit; }
+.ai svg.art { width: 100%; height: 128px; margin: 2px 0 2px; }
+.ai h4 { margin: 0 0 4px; font: 600 13px var(--mono); letter-spacing: .1em; text-transform: uppercase; } .ai p { margin: 0; font: 400 12.5px/1.5 var(--f); opacity: .92; }
+.ai .li { margin-top: 12px; font: 600 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; } .ai .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.ai .cards div { padding: 9px 11px; border-radius: 14px; background: rgba(255,255,255,.20); border: 1px solid rgba(255,255,255,.28); font: 400 11.5px/1.4 var(--f); } .ai .cards b { display: block; font: 600 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 3px; } .ai .cards em { display: block; width: max-content; margin-top: 3px; font: 500 9.5px var(--mono); font-style: normal; background: rgba(0,0,0,.25); padding: 1px 6px; border-radius: 999px; letter-spacing: 0; text-transform: none; }
+.feed { padding: 16px 16px 8px; flex: 1; min-height: 0; overflow: hidden; }
+.feed h3 { margin: 0 0 10px; font: 600 13px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.ft { display: flex; gap: 14px; font: 500 11px var(--mono); color: var(--muted); padding-bottom: 8px; border-bottom: 1px solid rgba(var(--tint), .08); } .ft .on { color: var(--accent); }
+.ev { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 11px 12px; margin-top: 9px; border-radius: 16px; background: rgba(var(--tint), .045); border: 1px solid rgba(var(--tint), .08); }
+.ev .m { display: flex; gap: 8px; align-items: center; font: 400 10.5px var(--mono); color: var(--faint); } .ev .m i { font-style: normal; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); padding: 0 6px; border-radius: 6px; font-size: 9.5px; }
+.ev b { display: block; font: 600 12.5px var(--f); letter-spacing: .06em; text-transform: uppercase; margin-top: 3px; } .ev small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 1px; }
+.ev .bt { display: flex; flex-direction: column; gap: 6px; } .ev .bt span { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: rgba(var(--tint), .07); border: 1px solid rgba(var(--tint), .1); } .ev .bt svg { width: 14px; height: 14px; }
+
+/* Dashboard */
+.cap { display: flex; align-items: center; gap: 14px; padding: 9px 16px; border-radius: 18px; font-size: 13px; }
+.m4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.mc { padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 8px; }
+.mc .top { display: flex; align-items: center; gap: 10px; } .mc .top img { width: 42px; height: 42px; border-radius: 13px; object-fit: cover; box-shadow: 0 0 0 1px rgba(var(--tint), .16), 0 6px 14px rgba(0,0,0,.5); } .mc .top b { font: 600 14.5px/1.1 var(--f); letter-spacing: .02em; }
+.chip { font: 500 10.5px var(--mono); padding: 3px 10px; border-radius: 999px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); white-space: nowrap; align-self: flex-start; }
+.rr { display: flex; align-items: center; justify-content: space-between; gap: 4px; } .rg { position: relative; width: 104px; height: 104px; flex: none; } .rg svg { width: 104px; height: 104px; }
+.rg .v { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font: 300 31px/1 var(--f); } .rg .v small { display: block; font: 500 9px var(--mono); letter-spacing: .14em; color: var(--muted); margin-top: 3px; text-transform: uppercase; }
+.s2 { flex: 1; display: flex; flex-direction: column; gap: 8px; text-align: right; } .s2 .lbl { display: block; font-size: 9px; } .s2 b { display: block; font: 500 19px/1.1 var(--mono); letter-spacing: -.03em; } .s2 u { text-decoration: none; font: 500 10px var(--mono); }
+.mini { display: flex; align-items: flex-end; gap: 4px; height: 26px; } .mini i { flex: 1; border-radius: 3px 3px 1px 1px; }
+.mc .row { display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid rgba(var(--tint), .08); } .mc .row span { display: block; color: var(--muted); font: 400 10.5px var(--mono); } .mc .row b { font: 500 16px var(--mono); }
+.ch { flex: 1; min-height: 0; padding: 14px 20px 10px; display: flex; flex-direction: column; gap: 6px; } .ch .cv { flex: 1; min-height: 0; display: grid; place-items: center; } .ch svg { width: 100%; height: 100%; }
+.leg { display: flex; gap: 16px; font: 400 11px var(--mono); color: var(--muted); } .leg span { display: inline-flex; gap: 6px; align-items: center; } .leg i { width: 9px; height: 9px; border-radius: 3px; background: var(--c); }
+
+/* Mein Arbeitsplatz */
+.hello { font: 300 46px/1.05 var(--f); letter-spacing: -.02em; } .hello b { font-weight: 600; }
+.lm { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; } .lc { padding: 10px 14px; display: flex; align-items: center; gap: 12px; border-radius: 18px; } .lc b { font: 600 12.5px var(--f); display: block; letter-spacing: .02em; } .lc small { color: var(--muted); font: 400 10.5px var(--mono); }
+.hero { padding: 24px 28px; display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 24px; } .hero .st { display: flex; align-items: center; gap: 14px; } .hero .st .t { font: 300 46px/1 var(--f); letter-spacing: -.02em; } .hero .tm { font: 500 54px/1 var(--mono); letter-spacing: -.03em; margin-top: 14px; text-shadow: 0 0 30px color-mix(in srgb, var(--accent) 60%, transparent); }
+.hero .wh { margin-top: 12px; color: var(--muted); font-size: 13.5px; } .hero .wh b { color: var(--ink); font: 500 13px var(--mono); }
+.td2 { border-left: 1px solid rgba(var(--tint), .1); padding-left: 22px; display: flex; flex-direction: column; gap: 10px; } .td2 .it { display: flex; justify-content: space-between; align-items: baseline; } .td2 .it b { font: 300 28px var(--f); } .td2 .it span { color: var(--muted); font: 400 11px var(--mono); }
+.bar2 { height: 6px; border-radius: 6px; background: rgba(var(--tint), .10); overflow: hidden; } .bar2 i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); box-shadow: 0 0 10px var(--accent); }
+.two { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; } .card { padding: 16px 20px; overflow: hidden; } .card h3 { margin: 0 0 6px; font: 600 12.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.task { display: grid; grid-template-columns: 4px 1fr auto; gap: 14px; align-items: center; padding: 11px 0; border-top: 1px solid rgba(var(--tint), .07); } .task:first-of-type { border-top: 0; } .task i { width: 4px; height: 36px; border-radius: 4px; background: var(--c); box-shadow: 0 0 12px var(--c); } .task b { font: 500 14px var(--f); display: block; } .task small { color: var(--muted); font-size: 12px; }
+.next { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid rgba(var(--tint), .07); } .next:first-of-type { border-top: 0; } .next .n { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font: 500 11.5px var(--mono); background: rgba(var(--tint), .08); } .next b { font: 500 13.5px var(--f); } .next small { color: var(--muted); display: block; font-size: 12px; }
+
+body.ops[data-page="planung"] .title, body.ops[data-page="planung"] .kp { display: none; }
+.stage { height: 232px; flex: none; overflow: hidden; border-radius: 24px; }
+.stage .msn { position: absolute; left: 16px; top: 16px; width: 290px; padding: 14px 16px; border-radius: 20px; z-index: 3; backdrop-filter: blur(22px); }
+.msn h2 { margin: 6px 0 8px; font: 600 21px/1.05 var(--f); letter-spacing: -.005em; white-space: nowrap; }
+.msn .kv { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; } .msn .kv div { display: flex; justify-content: space-between; font: 400 12px var(--f); color: var(--muted); } .msn .kv b { font: 500 12.5px var(--mono); color: var(--ink); }
+.stage .rt { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+.mk { position: absolute; z-index: 2; transform: translate(-50%, 0); }
+.mk .fr { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 10px; border-radius: 6px; background: rgba(0,0,0,.35); backdrop-filter: blur(8px); } .mk .fr img { width: 58px; height: 58px; border-radius: 12px; object-fit: cover; }
+.mk .mt { margin-top: 6px; font: 500 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; } .mk .mt b { display: block; font: 600 11.5px var(--mono); } .mk .mt small { color: var(--muted); font: 400 10.5px var(--mono); letter-spacing: .02em; text-transform: none; }
+.zoom { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 8px; z-index: 3; } .zoom span { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(var(--tint), .08); border: 1px solid rgba(var(--tint), .13); font: 500 16px var(--mono); }
+.scl { position: absolute; left: 330px; bottom: 16px; font: 400 10px var(--mono); color: var(--faint); z-index: 3; }
+</style>
+</head>
+<body>
+<div class="topo" id="topo"></div><div class="vig"></div>
+<div id="root"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const V0 = q.get("v") || "A", PAGE = q.get("page") || "planung";
+const OPS = V0 === "O"; const V = OPS ? "B" : V0;
+document.body.dataset.v = V; document.body.dataset.page = PAGE; if (OPS) document.body.classList.add("ops");
+const HH = PAGE === "dashboard" ? (OPS ? 1300 : 1120) : (PAGE === "platz" && OPS ? 1100 : 900);
+if (HH !== 900) document.documentElement.style.setProperty("--H", HH + "px");
+
+/* Höhenlinien wie auf der Karte der Vorlage */
+(function () {
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const W = 1440, H = HH;
+  const isles = [[360, 250, 210, 11], [940, 190, 160, 9], [1150, 520, 240, 12], [520, 640, 190, 10], [150, 760, 150, 8], [820, 840, 130, 7]];
+  let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">`;
+  isles.forEach(([cx, cy, R, n]) => {
+    const p1 = rnd() * 6, p2 = rnd() * 6, p3 = rnd() * 6;
+    for (let k = 0; k < n; k++) {
+      const r = R * (1 - k / (n + 1)), pts = [];
+      for (let a = 0; a <= 64; a++) { const t = (a / 64) * Math.PI * 2; const rr = r * (1 + 0.20 * Math.sin(3 * t + p1) + 0.11 * Math.sin(5 * t + p2) + 0.06 * Math.sin(9 * t + p3 + k * 0.2)); pts.push(`${(cx + rr * 1.25 * Math.cos(t)).toFixed(1)},${(cy + rr * 0.82 * Math.sin(t)).toFixed(1)}`); }
+      s += `<polygon points="${pts.join(" ")}" fill="${k === 0 ? "rgba(var(--topo),.035)" : "none"}" stroke="rgba(var(--topo),${0.05 + (k / n) * 0.12})" stroke-width="1"/>`;
+    }
+  });
+  document.getElementById("topo").innerHTML = s + "</svg>";
+  document.getElementById("topo").querySelectorAll("polygon").forEach((p) => { p.setAttribute("stroke", p.getAttribute("stroke").replace("var(--topo)", "255,255,255")); p.setAttribute("fill", p.getAttribute("fill").replace("var(--topo)", "255,255,255")); });
+})();
+
+const I = {
+  plan: '<path d="M4 7h10M4 12h16M4 17h7"/><circle cx="17" cy="7" r="2.2"/><circle cx="14" cy="17" r="2.2"/>', av: '<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 12l2 2 4-4"/>',
+  dash: '<path d="M4 17a8 8 0 1 1 16 0M12 17l4-5"/>', team: '<circle cx="9" cy="9" r="3"/><path d="M3.5 19c.6-3 2.7-4.5 5.5-4.5s4.9 1.5 5.5 4.5M16 6.5a3 3 0 0 1 0 5.8M18 14.7c1.6.6 2.6 2 3 4.3"/>',
+  me: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.4-5.5 7-5.5s6.2 1.9 7 5.5"/>', search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>', bell: '<path d="M6 17V11a6 6 0 1 1 12 0v6l1.5 2h-15zM10 21h4"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.9M12 17h.01"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>', save: '<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>',
+  spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18 16l.8 2.2L21 19l-2.2.8L18 22l-.8-2.2L15 19l2.2-.8z"/>', down: '<path d="M12 4v12M6 12l6 6 6-6"/>',
+  pause: '<path d="M8 5v14M16 5v14"/>', stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>', swap: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>', ok: '<path d="M5 12l5 5 9-10"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>', ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>',
+};
+const ic = (n) => `<svg class="i" viewBox="0 0 24 24">${I[n]}</svg>`;
+const ACTIVE = { planung: "plan", dashboard: "dash", platz: "me" }[PAGE];
+const rail = `<aside class="glass rail"><div class="logo">K</div>${[["plan", "19"], ["av", "2"], ["dash"], ["team"], ["me"]].map(([k, n]) => `<div class="rb ${k === ACTIVE ? "on" : ""}">${ic(k)}${n ? `<span class="n">${n}</span>` : ""}</div>`).join("")}<div class="sp"></div><div class="rb">${ic("help")}</div><div class="rb">${ic("chat")}</div><div class="rb">${ic("save")}</div></aside>`;
+const pills = (a) => a.map(([l, v]) => `<div class="tp"><span class="lbl">${l}</span><b>${v}</b></div>`).join("");
+const topbar = (a) => `<div class="tb">${pills(a)}<div class="sp"></div><div class="ib">${ic("search")}</div><div class="ib">${ic("bell")}<i></i></div><div class="avt">AR</div></div>`;
+const lamp = (s) => `<div class="lamp"><i class="r ${s === "r" ? "on" : ""}"></i><i class="y ${s === "y" ? "on" : ""}"></i><i class="g ${s === "g" ? "on" : ""}"></i></div>`;
+
+/* Wireframe-Gitter im Assistentenfeld (wie der Tunnel in der Vorlage) */
+function mesh() {
+  const cols = 15, rows = 9, P = [];
+  const h = (i, j) => 26 * Math.exp(-(((i - 9) / 3.2) ** 2 + ((j - 3.5) / 2.2) ** 2)) + 14 * Math.exp(-(((i - 3) / 2.6) ** 2 + ((j - 5.5) / 2) ** 2)) + 4 * Math.sin(i * 1.3 + j * 0.9);
+  for (let j = 0; j < rows; j++) { P[j] = []; for (let i = 0; i < cols; i++) { const z = j / (rows - 1), sc = 0.45 + 0.75 * (1 - z), x = 160 + (i - (cols - 1) / 2) * 21 * sc, y = 40 + z * 78 - h(i, j) * sc * 0.9; P[j].push([x.toFixed(1), y.toFixed(1)]); } }
+  let d = "";
+  for (let j = 0; j < rows; j++) d += "M" + P[j].map((p) => p.join(",")).join(" L");
+  for (let i = 0; i < cols; i++) d += " M" + P.map((r) => r[i].join(",")).join(" L");
+  return `<svg class="art" viewBox="0 0 320 130" preserveAspectRatio="xMidYMid meet"><path d="${d}" fill="none" stroke="rgba(255,255,255,.62)" stroke-width="0.9" stroke-linejoin="round"/></svg>`;
+}
+function aiPanel(txt, c1, c2) {
+  return `<div class="ai"><div class="hdr">${ic("spark")} Talos Assistent <span class="sp"></span><span class="ib">${ic("bell")}</span><span class="ib">${ic("search")}</span></div>${mesh()}<h4>Lagebericht</h4><p>${txt}</p><div class="li">Live Insights</div><div class="cards"><div><b>Tipp <em>Sicherheit 0,74</em></b>${c1}</div><div><b>Fenster</b>${c2}</div></div></div>`;
+}
+function feed(items) {
+  return `<div class="glass feed"><h3>Verlauf heute</h3><div class="ft"><span class="on">Alle</span><span>Maschinen</span><span>AV</span><span>Planung</span><span>Odoo</span></div>${items.map(([t, tag, title, d]) => `<div class="ev"><div><div class="m">${t} <i>${tag}</i></div><b>${title}</b><small>${d}</small></div><div class="bt"><span>${ic("ext")}</span><span>${ic("edit")}</span></div></div>`).join("")}</div>`;
+}
+const FEED = [["07:42", "INFO", "Fräsen gestartet", "FA01335 · DMU 40 EVO · Nino"], ["08:15", "INFO", "Wird gerüstet", "FA01442 · DMU 50 · Frank"], ["09:03", "INFO", "Programmierung fertig", "FA01348 · Nino"], ["09:30", "WARNUNG", "Termin gefährdet", "A01332 · 13 Tage zu spät"]];
+
+
+/* Kartenfläche wie in der Vorlage "Ice Veil": Höhenlinien-Karte mit Missionskarte links und Maschinen als markierte Punkte */
+function stage(kind) {
+  const M = [["dmu40", "DMU 40 EVO", "y", 42, 22], ["dmu50", "DMG DMU 50", "g", 56, 52], ["m1", "DMG M1", "", 69, 14], ["h800u", "POS Mill H800U", "g", 82, 40]];
+  const sub = { planung: { dmu40: "A01335 · 42 %", dmu50: "A01442 · 30 %", m1: "A01334 · 12 %", h800u: "A01335 · 54 %" }, dashboard: { dmu40: "Spindel 66 %", dmu50: "Spindel 55 %", m1: "Spindel 76 %", h800u: "Spindel 41 %" }, platz: { dmu40: "Aurel · Fräsen", dmu50: "Frank · Rüsten", m1: "frei", h800u: "Nino · Fräsen" } }[kind];
+  const ms = { planung: ["Produktionsplanung", "KW 45 · Woche läuft", [["Gefährdet", "11"], ["Ohne Maschine", "19"], ["Starten bald", "2"], ["Nächste frei", "DMU 40 EVO"]]], dashboard: ["Dashboard", "KW 44 · Auswertung", [["Spindel gesamt", "59 %"], ["Kapazität", "72 %"], ["Maschine an", "215,7 h"], ["Spindelstd.", "178,4 h"]]], platz: ["Mein Arbeitsplatz", "Aurel Rama · seit 06:02", [["Läuft seit", "02:14:36"], ["Gebucht", "05:48 h"], ["Anwesend", "06:12 h"], ["Aufgaben", "3"]]] }[kind];
+  const pts = M.map((m) => `${m[3]}%,${m[4] + 14}%`);
+  return `<div class="glass stage"><div class="msn glass"><span class="lbl">Mission</span><h2>${ms[0].toUpperCase()}</h2><span class="phase"><i class="dot" style="--c:var(--accent);box-shadow:0 0 8px var(--accent)"></i>${ms[1]}</span><div class="kv">${ms[2].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("")}</div></div>
+    <svg class="rt" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${M.map((m) => `${m[3]},${m[4] + 16}`).join(" ")}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width=".35" stroke-dasharray="1.2 1.4" vector-effect="non-scaling-stroke"/></svg>
+    ${M.map(([img, n, l, x, y]) => `<div class="mk" style="left:${x}%;top:${y}%"><div class="fr hud"><img src="../public/machines/${img}.webp" alt="">${lamp(l)}</div><div class="mt"><b>${n}</b><small>${sub[img]}</small></div></div>`).join("")}
+    <div class="zoom"><span>${ic("plus")}</span><span>−</span></div><div class="scl">0 ─── 5 m</div></div>`;
+}
+
+/* ---------- Planung ---------- */
+function planung() {
+  const days = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+  const dayHtml = Array.from({ length: 14 }, (_, i) => `<div class="${i % 7 >= 5 ? "we" : ""}${i === 0 ? " today" : ""}"><span>${i === 0 ? '<em class="td" style="font-style:normal">HEUTE</em>' : days[i % 7]}</span><b>${String(2 + i > 30 ? 2 + i - 30 : 2 + i).padStart(2, "0")}</b></div>`).join("");
+  const cols = Array.from({ length: 14 }, (_, i) => `<div class="${i % 7 === 6 ? "we" : ""}"></div>`).join("");
+  const mrow = (img, n, sub, l) => `<div class="rowL">${lamp(l)}<img src="../public/machines/${img}.webp" alt=""><div><b>${n}</b><small>${sub}</small></div></div>`;
+  const irow = (n, sub, c, icn) => `<div class="rowL" style="--c:${c}"><div style="width:14px"></div><div class="ic">${ic(icn)}</div><div><b>${n}</b><small>${sub}</small></div></div>`;
+  const R = OPS ? 70 : 76, r = (i, t) => i * R + t;
+  const bar = (d0, d1, cls, c, top, b, s, ex = "") => `<div class="bar ${cls}" style="--c:${c};left:${(d0 / 14) * 100}%;width:${((d1 - d0) / 14) * 100}%;top:${top}px">${ex}<b>${b}</b><small>${s}</small></div>`;
+  const dl = (a, b, top, c, t) => `<div class="dl" style="--c:${c};left:${(a / 14) * 100}%;width:${((b - a) / 14) * 100}%;top:${top}px"><span>${t}</span><i></i></div>`;
+  const bars = [
+    bar(0, 14, "late", "var(--dmu)", r(0, 8), "▶ A01335", "3 Pos. · 132 h · 42 %", '<span class="fl">+7 T</span><span class="pg" style="width:42%"></span>'), dl(0.3, 9.6, r(0, 55), "var(--bad)", "A01335 · 10.11. · 7 T zu spät"),
+    bar(0, 1.5, "late", "var(--dmu50)", r(1, 8), "A01368", "0,5 h"), bar(1.6, 3.2, "wait", "", r(1, 8), "A01397", "wartet"), bar(3.3, 6, "", "var(--dmu50)", r(1, 8), "A01442", "12 h · 30 %", '<span class="pg" style="width:30%"></span>'),
+    dl(0, 3.0, r(1, 55), "var(--bad)", "A01368 · 10 T zu spät"), dl(3.1, 7.4, r(1, 55), "var(--ok)", "A01442 · 05.11. · 3 T Puffer"),
+    bar(0, 1.5, "", "var(--m1)", r(2, 8), "A01443", "5 h"), bar(1.6, 3.2, "wait", "", r(2, 8), "A01418", "wartet"), bar(3.3, 6.8, "", "var(--m1)", r(2, 8), "A01334", "20 h · 12 %", '<span class="pg" style="width:12%"></span>'), bar(6.9, 9, "", "var(--m1)", r(2, 8), "A01392", "9 h"),
+    dl(1.0, 5.0, r(2, 55), "var(--ok)", "A01443 · 06.11. · 3 T Puffer"),
+    bar(0, 5.6, "late", "var(--pos)", r(3, 8), "▶ A01335", "3 Pos. · 21 h · 54 %", '<span class="fl">+7 T</span><span class="pg" style="width:54%"></span>'), bar(5.7, 7.9, "late", "var(--pos)", r(3, 8), "A01332", "8 h · 66 %", '<span class="pg" style="width:66%"></span>'), bar(8, 10.6, "", "var(--pos)", r(3, 8), "A01348", "16 h"), bar(10.7, 14, "", "var(--pos)", r(3, 8), "A01433", "35 h"),
+    dl(5.0, 8.4, r(3, 55), "var(--bad)", "A01332 · 13 T zu spät"), dl(10.7, 13.9, r(3, 55), "var(--ok)", "A01433 · 23 T Puffer"),
+    bar(0, 11, "ext", "", r(5, 5), "A01419", "9 Pos. · AV CNC MILLING S.R.L. · 16 Tage"), bar(0, 7.4, "ext", "", r(5, 5) + 38, "A01429", "4 Pos. · CNC Kolodziej · 3 Wochen"),
+  ].join("");
+  const kp = [["bad", "Liefertermin gefährdet", "11", "Aufträge", 1], ["off", "Noch keine Maschine", "19", "Positionen"], ["warn", "Starten bald, nicht bereit", "2", "Positionen"], ["ok", "Nächste freie Maschine", "DMU 40 EVO", "jetzt frei"]];
+  return `<main class="main">${topbar([["Kalenderwoche", "KW 45 · 02.–15.11."], ["Schicht", "Früh + Spät · 75 h"], ["Nutzung", "80 %"], ["Stand", "Mo 02.11. · 14:06"]])}${OPS ? stage("planung") : ""}
+    <div class="title"><div><h1>Produktions<em>planung</em></h1></div><div class="acts"><span class="phase"><i class="dot" style="--c:var(--accent);box-shadow:0 0 8px var(--accent)"></i>Woche läuft</span><span class="act cta">${ic("down")} Aus Excel importieren</span></div></div>
+    <div class="kp p">${kp.map(([c, l, n, u, h]) => `<div class="glass kc ${h ? "hud" : ""}" ${h ? 'style="--b:var(--bad)"' : ""}><div class="ln"><i class="dot ${c}"></i><span class="lbl">${l}</span></div><div class="big">${n}<small>${u}</small></div></div>`).join("")}</div>
+    <div class="tabs"><span class="t on">Zeitstrahl</span><span class="t">Aufträge 30</span><span class="t">Einstellungen</span><span style="flex:1"></span><span class="seg"><b class="on">Wochen</b><b>Monat</b></span><span class="seg"><b>1 W</b><b class="on">2 W</b><b>3 W</b></span><span class="seg"><b>‹</b><b style="color:var(--ink)">02.11. – 15.11.</b><b>›</b></span></div>
+    <div class="glass tl" style="--R:${R}px"><div class="names"><div class="hd"></div>${mrow("dmu40", "DMU 40 EVO", "60 h/Woche", "y")}${mrow("dmu50", "DMG DMU 50", "60 h/Woche", "g")}${mrow("m1", "DMG M1", "60 h/Woche", "")}${mrow("h800u", "POS Mill H800U", "60 h/Woche", "g")}${irow("QS", "Prüfung", "var(--qs)", "ok")}${irow("FERTIGUNG EXTERN", "Fremdfertigung", "var(--ext)", "plan")}</div>
+      <div class="grid"><div class="days">${dayHtml}</div><div class="cols">${cols}</div><div class="rows">${bars}</div><div class="line"></div></div></div></main>
+    <aside class="side">${aiPanel("11 Aufträge sind gefährdet. A01335 liegt 7 Tage hinter dem Termin. Auf der DMU 50 fehlt für A01397 die Programmierung.", "A01442 kann auf die M1 verschoben werden.", "DMU 40 EVO ab 13:00 Uhr frei.")}${feed(FEED)}</aside>`;
+}
+
+/* ---------- Dashboard ---------- */
+const MC = { dmu40: "#6AA0FF", dmu50: "#35C4D6", m1: "#FFB23E", h800u: "#FF7AB6" };
+const stt = (p) => (p >= 70 ? ["Soll erreicht", "var(--ok)"] : p >= 55 ? ["Beobachten", "var(--warn)"] : ["Handlungsbedarf", "var(--bad)"]);
+const ring = (p, c) => { const r = 44, C = 2 * Math.PI * r; return `<svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="${r}" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="9"/><circle cx="52" cy="52" r="${r}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(p / 100) * C} ${C}" transform="rotate(-90 52 52)" style="filter:drop-shadow(0 0 7px ${c})"/></svg>`; };
+const mini = (v, c) => `<div class="mini">${v.map((x, i) => `<i style="height:${Math.max(4, x * 0.3)}px;background:${c};opacity:${i === v.length - 1 ? 1 : 0.42}"></i>`).join("")}</div>`;
+function lineChart() {
+  const W = 960, H = 330, L = 52, T = 10, B = 30, pw = W - L - 26, ph = H - T - B, X = (i) => L + (i / 7) * pw, Y = (v) => T + ph * (1 - v / 100);
+  const D = { dmu40: [64, 62, 69, 76, 61, 68, 65, 66], dmu50: [54, 57, 70, 47, 55, 50, 56, 55], m1: [55, 66, 72, 47, 25, 35, 48, 76], h800u: [52, 60, 54, 63, 56, 47, 56, 41] };
+  let g = `<svg viewBox="0 0 ${W} ${H}"><defs>${Object.keys(D).map((k) => `<linearGradient id="a${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${MC[k]}" stop-opacity=".30"/><stop offset="1" stop-color="${MC[k]}" stop-opacity="0"/></linearGradient>`).join("")}</defs>`;
+  g += `<rect x="${L}" y="${Y(100)}" width="${pw}" height="${Y(70) - Y(100)}" fill="rgba(59,208,127,.12)"/><rect x="${L}" y="${Y(70)}" width="${pw}" height="${Y(55) - Y(70)}" fill="rgba(244,192,58,.06)"/><rect x="${L}" y="${Y(55)}" width="${pw}" height="${Y(0) - Y(55)}" fill="rgba(255,107,118,.04)"/>`;
+  [100, 80, 70, 55, 40, 20, 0].forEach((v) => (g += `<line x1="${L}" x2="${L + pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,${v === 70 || v === 55 ? 0.24 : 0.07})" ${v === 70 || v === 55 ? 'stroke-dasharray="4 5"' : ""}/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" fill="#A3ADA8" font-size="13" font-family="JetBrains Mono">${v} %</text>`));
+  g += `<text x="${L + 8}" y="${Y(70) - 8}" fill="#3BD07F" font-size="13" font-weight="600" font-family="Space Grotesk">Soll ab 70 %</text>`;
+  Object.keys(D).forEach((k) => { const pts = D[k].map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`); g += `<polygon points="${pts.join(" ")} ${X(7)},${Y(0)} ${X(0)},${Y(0)}" fill="url(#a${k})"/><polyline points="${pts.join(" ")}" fill="none" stroke="${MC[k]}" stroke-width="2.6" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px ${MC[k]})"/>`; D[k].forEach((v, i) => (g += `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${i === 7 ? 5 : 3.2}" fill="${i === 7 ? "#fff" : MC[k]}" stroke="${MC[k]}" stroke-width="2"/>`)); });
+  ["KW 37", "KW 38", "KW 39", "KW 40", "KW 41", "KW 42", "KW 43", "KW 44"].forEach((w, i) => (g += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" fill="${i === 7 ? "#fff" : "#A3ADA8"}" font-size="13" font-family="JetBrains Mono">${w}</text>`));
+  return g + "</svg>";
+}
+function dashboard() {
+  const M = [["dmu40", "DMU 40 EVO", 66, 78, 85, "58,4", "49,6", "▼ 3", "▲ 2", [64, 62, 69, 76, 61, 68, 65, 66]], ["dmu50", "DMG DMU 50", 55, 66, 83, "49,5", "41,0", "▼ 9", "▼ 4", [54, 57, 70, 47, 55, 50, 56, 55]], ["m1", "DMG M1", 76, 89, 86, "66,8", "57,3", "▲ 6", "▲ 1", [55, 66, 72, 47, 25, 35, 48, 76]], ["h800u", "POS Mill H800U", 41, 55, 74, "41,0", "30,5", "▼ 12", "▼ 7", [52, 60, 54, 63, 56, 47, 56, 41]]];
+  const up = (t) => `<u style="color:${t.startsWith("▲") ? "var(--ok)" : "var(--bad)"}">${t} Pp</u>`;
+  const kp = [["Spindelauslastung gesamt", "59", "%", "▼ 4 Pp zur Vorwoche"], ["Kapazitätsauslastung gesamt", "72", "%", "▼ 11 Pp zur Vorwoche"], ["Maschine an", "215,7", "h", "von 300 h Kapazität"], ["Spindelstunden", "178,4", "h", "83 % der Laufzeit"]];
+  return `<main class="main">${topbar([["Auswertung", "KW 44 · 26.10.–01.11."], ["Ablesung", "Mo 02.11."], ["Kapazität", "75 h / Maschine"], ["Schicht", "Früh + Spät"]])}${OPS ? stage("dashboard") : ""}
+    <div class="title"><div><h1>Produktions<em>dashboard</em></h1></div><div class="acts"><span class="act">KW 44 ${ic("chev").replace("<svg", '<svg style="transform:rotate(90deg)"')}</span><span class="act cta">${ic("plus")} Zählerstände eintragen</span></div></div>
+    <div class="glass cap"><span class="lbl">Kapazität KW 44</span><span class="seg"><b>Normalschicht · 50 h</b><b class="on">Früh + Spät · 75 h</b><b>Früh + Spät + Nacht · 100 h</b></span><span class="tp" style="padding:4px 12px;flex-direction:row;gap:8px;align-items:center"><b>75</b><span class="lbl">h pro Woche</span></span></div>
+    <div class="kp">${kp.map(([l, n, u, d], i) => `<div class="glass kc ${i === 1 ? "hud" : ""}"><span class="lbl">${l}</span><div class="big">${n}<small>${u}</small></div><div class="l2">${d}</div></div>`).join("")}</div>
+    <div class="m4">${M.map(([id, n, p, kap, sp, an, sh, dk, ds, h]) => { const [st, sc] = stt(p); return `<div class="glass mc"><div class="top"><img src="../public/machines/${id}.webp" alt=""><b>${n}</b></div><span class="chip" style="--c:${sc}">${st}</span><div class="rr"><div class="rg">${ring(p, MC[id])}<div class="v">${p}<small>Spindel %</small></div></div><div class="s2"><div><span class="lbl">Kapazität</span><b>${kap} %</b>${up(dk)}</div><div><span class="lbl">Spindel</span><b>${sp} %</b>${up(ds)}</div></div></div>${mini(h, MC[id])}<div class="row"><div><span>Maschine an</span><b>${an} h</b></div><div style="text-align:right"><span>Spindelstunden</span><b>${sh} h</b></div></div></div>`; }).join("")}</div>
+    <div class="glass ch"><div class="tb"><b style="font:600 14px var(--mono);letter-spacing:.12em;text-transform:uppercase">Verlauf der letzten 8 Wochen</b><span class="sp"></span><span class="seg"><b class="on">Spindelauslastung</b><b>Kapazitätsauslastung</b></span></div><div class="cv">${lineChart()}</div><div class="leg"><span style="--c:var(--ok)"><i></i>ab 70 % Soll erreicht</span><span style="--c:var(--warn)"><i></i>55 bis 69 % Beobachtungsbereich</span><span style="--c:var(--bad)"><i></i>unter 55 % Handlungsbedarf</span></div></div></main>
+    <aside class="side">${aiPanel("POS Mill H800U liegt mit 41 % deutlich unter Plan. Die DMG M1 erreicht erstmals das Soll (76 %).", "H800U: Stillstand und fehlende Aufträge prüfen.", "Nächste Ablesung Mo 09.11.")}${feed([["09:30", "WARNUNG", "H800U: nur 41 %", "Deutlich unter Plan, Ursache prüfen"], ["09:12", "INFO", "DMU 50: Kapazität ▼ 9 Pp", "Beobachten: 66 % statt 75 %"], ["08:50", "INFO", "DMG M1: Soll erreicht", "76 %, ▲ 28 Pp zur Vorwoche"], ["08:41", "INFO", "Gesamt ▼ 11 Pp", "Zwei Maschinen standen am Mittwoch"]])}</aside>`;
+}
+
+/* ---------- Mein Arbeitsplatz ---------- */
+function platz() {
+  const lamps = [["DMU 40 EVO", "Fräsen läuft", "g"], ["DMU 50", "Wird gerüstet", "y"], ["M1", "Nichts zu tun", ""], ["H800U", "Fräsen läuft", "g"]];
+  return `<main class="main">${topbar([["Angemeldet", "Aurel Rama"], ["Seit", "06:02 Uhr"], ["Heute", "06:12 h"], ["Schicht", "Früh + Spät"]])}${OPS ? stage("platz") : ""}
+    <div class="title"><div><div class="lbl" style="margin-bottom:8px">Mein Arbeitsplatz</div><div class="hello">Guten Tag, <b>Aurel Rama</b></div></div><div class="acts"><span class="act">Mehr</span><span class="act">Abmelden</span></div></div>
+    <div class="lm">${lamps.map(([n, t, s]) => `<div class="glass lc">${lamp(s)}<div><b>${n}</b><small>${t}</small></div></div>`).join("")}</div>
+    <div class="glass hero hud"><div><div class="st"><i class="dot" style="width:16px;height:16px"></i><span class="t">Fräsen läuft</span></div><div class="tm">02:14:36</div><div class="wh"><b>FA01335</b> · A01335 · Motorplatte für RFID · DMU 40 EVO</div>
+      <div class="acts" style="margin-top:20px"><span class="act">${ic("swap")} Wechseln</span><span class="act">${ic("pause")} Pause</span><span class="act stop">${ic("stop")} Stopp</span><span class="act cta">${ic("ok")} Fertig melden</span></div></div>
+      <div class="td2"><span class="lbl">Heute</span><div class="it"><b>06:12 h</b><span>anwesend</span></div><div class="it"><b>05:48 h</b><span>gebucht</span></div><div class="bar2"><i style="width:93%"></i></div><span style="color:var(--muted);font:400 11px var(--mono)">Seit 06:02 Uhr eingestempelt</span></div></div>
+    <div class="two"><div class="glass card"><h3>Meine Aufgaben · 3</h3>
+      <div class="task" style="--c:var(--bad)"><i></i><div><b>Programm für Grundplatte prüfen</b><small>FA01307 · seit 2 Tagen fällig · Bohrbild abgleichen</small></div><span class="chip" style="--c:var(--bad)">überfällig</span></div>
+      <div class="task" style="--c:var(--warn)"><i></i><div><b>Lieferant wegen Material anrufen</b><small>Einkauf P00077 · heute</small></div><span class="chip" style="--c:var(--warn)">heute</span></div>
+      <div class="task" style="--c:var(--faint)"><i></i><div><b>Arbeitsanweisung Rüsten lesen</b><small>Wissen · Do 05.11.</small></div><span class="chip" style="--c:var(--faint)">Do 05.11.</span></div></div>
+      <div class="glass card"><h3>Als Nächstes</h3>
+      <div class="next"><span class="n">1</span><div><b>FA01336 · Rüsten</b><small>A01336 · DMU 40 EVO</small></div><span class="chip" style="--c:var(--ok)">bereit</span></div>
+      <div class="next"><span class="n">2</span><div><b>FA01336 · Fräsen</b><small>A01336 · DMU 40 EVO</small></div><span class="chip" style="--c:var(--faint)">wartet</span></div>
+      <div class="next"><span class="n">3</span><div><b>FA01348 · Programmierung</b><small>A01348 · für Nino eingeplant</small></div><span class="chip" style="--c:var(--ok)">bereit</span></div>
+      <div class="next"><span class="n">4</span><div><b>FA01332 · QS</b><small>A01332 · Aurel Rama</small></div><span class="chip" style="--c:var(--faint)">wartet</span></div></div></div></main>
+    <aside class="side">${aiPanel("Du hast heute 3 Aufgaben, eine ist überfällig. Dein Fräsen auf der DMU 40 EVO läuft seit 2:14 Stunden und liegt im Plan.", "FA01336 kann gleich gerüstet werden.", "Pause empfohlen in 45 Minuten.")}${feed([["07:42", "INFO", "Fräsen gestartet", "FA01335 · DMU 40 EVO"], ["07:10", "INFO", "Rüsten fertig", "FA01335 · 32 Minuten"], ["06:55", "INFO", "Programmierung gestoppt", "FA01348 · noch nicht fertig gemeldet"], ["06:02", "INFO", "Eingestempelt", "Früh + Spät"]])}</aside>`;
+}
+document.getElementById("root").innerHTML = `<div class="app">${rail}${{ planung, dashboard, platz }[PAGE]()}</div>`;
+</script>
+</body>
+</html>
